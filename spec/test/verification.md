@@ -216,3 +216,13 @@ with SIGSEGV/0xC0000005, reads through a slot outside a smaller pack with abort,
 and the control with exit 0; the driver sets `handle_segv=0` for ASan/TSan.
 `lorica.pack.readers_tsan` is registered only in a `-fsanitize=thread` build.
 `lorica.demo.packing` judges checksums only.
+
+## Memguard v1
+
+The Linux memguard CI job builds the C11 runtime and the four executable mode
+variants. CTest checks allocator semantics, boundary and invalid release
+diagnostics, guard-page use after release, concurrent allocation and fork,
+bootstrap storage, and guard slab capacity fallback. ELF checks verify defined
+exports, the first `DT_NEEDED` entry, the no-open flag and the off executable's
+absence of memguard references. The Windows suite verifies zero-footprint off
+configuration and refusal of active modes.

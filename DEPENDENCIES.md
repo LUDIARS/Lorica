@@ -6,6 +6,10 @@ Windows/Linux virtual-memory APIs. `Lorica::contracts` is a shared library (DLL 
 `.so`, SONAME `liblorica_contracts.so.0` on Linux) deployed with every consumer; it
 needs the shared C++ runtime and writes to stderr with stdio. No third-party packages, vendored sources,
 transitive package dependencies, network downloads or install-time code execution.
+Optional `Lorica::memguard` uses C11, glibc's dynamic loader and pthread APIs,
+and Linux virtual-memory and random-source APIs. It adds no package or C++
+runtime dependency. The allocator resolver uses a fixed symbol list. Process
+launches are confined to the verification harnesses.
 Build: CMake 3.24+ and a supported compiler/linker; ISO C++23 on MSVC needs
 19.52+ (Visual Studio 2026 18.12+, `/std:c++23`). Optional artifact inspection:
 Python 3 standard library, plus trusted binutils `readelf` for ELF. Optional fuzzing:

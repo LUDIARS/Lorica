@@ -4,6 +4,10 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "^(praesidium\\.json|spec/domains/source-analysis\\.domain\\.json)$"},
+    {"pathPattern": "^\\.anatomia/(entrypoints|layers)\\.json$"},
+    {"pathPattern": "^spec/(feature/source-analysis|tasks/2026-11-12-source-analysis)\\.md$"},
+    {"pathPattern": "^spec/plan/2026-11-13-(constexpr-report|parallel-operability-and-memory-safety|shared-state-report)\\.md$"},
     {"pathPattern": "(^|/)tools/lorica_analyze\\.py$"},
     {"pathPattern": "(^|/)tools/lorica_analysis/[^/]+\\.py$"},
     {"pathPattern": "(^|/)tests/analysis/"},

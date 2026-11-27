@@ -7,7 +7,9 @@
     {"pathPattern": "(^|/)include/lorica/(contracts|contract_violation|contract_overlay)\\.hpp$"},
     {"pathPattern": "(^|/)src/contract_violation\\.cpp$"},
     {"pathPattern": "(^|/)cmake/LoricaContracts\\.cmake$"},
-    {"pathPattern": "(^|/)examples/contracts/(main\\.cpp|CMakeLists\\.txt)$"}
+    {"pathPattern": "(^|/)examples/contracts/(main\\.cpp|CMakeLists\\.txt)$"},
+    {"pathPattern": "^spec/(domains/runtime-contracts\\.domain\\.json|feature/contracts\\.md)$"},
+    {"pathPattern": "^spec/tasks/(2026-11-10-runtime-contracts|2026-11-12-contract-overlay)\\.md$"}
   ],
   "specRefs": ["spec/feature/contracts.md"],
   "rationale": "Invariant violations (bugs) are a separate responsibility from rejecting hostile input; keeping them apart prevents validation from being compiled out with the ignore semantic."

@@ -133,6 +133,14 @@ Linux の GCC 11 以上/Clang 17 以上は CMake の `-std=c++23` を使いま�
 
 C++23 対応はビルド時の性質であり、実行時の検査やセキュリティ保証を追加するものではありません。
 
+### Linux の着脱式ヒープ監視
+
+`-DLORICA_BUILD_MEMGUARD=ON` でパッケージをビルドし、利用側で
+`find_package(Lorica REQUIRED COMPONENTS memguard)` と
+`lorica_enable_memguard(my_app MODE canary)` を指定します。`canary`、`guard-page`、
+`sampled` は glibc を使う Linux に対応します。`off` は監視用のソース、リンク設定、依存を
+追加しません。検出範囲は [memguard の仕様](spec/feature/memguard.md) を参照してください。
+
 ## 契約 (C++26 のエミュレーション)
 
 契約は、アサーションと同じく正しいプログラムで成り立つことを述べるもので、役割 (事前条件、事後条件、

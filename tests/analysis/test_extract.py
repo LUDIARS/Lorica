@@ -244,6 +244,7 @@ SELF_EXPECTED = {
     "include/lorica/input_budget.hpp": [
         "lorica::input_budget::input_budget", "lorica::input_budget::consume",
         "lorica::input_budget::permits_depth", "lorica::input_budget::remaining"],
+    "include/lorica/memguard.h": [],
     "include/lorica/sealed_pack.hpp": [
         "lorica::detail::place_in_pack", "lorica::pack_slot::pack_slot",
         "lorica::pack_array_slot::size", "lorica::pack_array_slot::pack_array_slot",
@@ -262,6 +263,30 @@ SELF_EXPECTED = {
         "lorica::contracts::to_string", "lorica::contracts::to_string", "lorica::contracts::to_string",
         "lorica::contracts::invoke_default_contract_violation_handler",
         "lorica::contracts::detail::handle_violation"],
+    "src/memguard/bootstrap.c": ["mg_boot_contains", "mg_boot_allocate", "mg_boot_size"],
+    "src/memguard/canary.c": [
+        "mg_canary_seed", "canary_byte", "mg_canary_fill", "mg_canary_valid", "mg_poison",
+        "mg_poison_valid"],
+    "src/memguard/diagnostic.c": ["copy_string", "mg_stop"],
+    "src/memguard/hooks.c": [
+        "mg_product", "power_of_two", "sample", "allocate", "hook_allocate", "malloc", "calloc",
+        "release", "free", "resize_bootstrap", "resize_tracked", "realloc", "reallocarray",
+        "posix_memalign", "memalign", "aligned_alloc", "page_size", "valloc", "pvalloc", "cfree",
+        "malloc_usable_size"],
+    "src/memguard/internal.h": [],
+    "src/memguard/registry.c": [
+        "pointer_hash", "shard_for", "lookup", "take_entry", "mg_registry_allocate", "require_state",
+        "mg_registry_access", "mg_registry_restore", "detach_oldest", "free_detached",
+        "mg_registry_release", "mg_registry_lock_all", "restore_shard_after_fork",
+        "mg_registry_unlock_all"],
+    "src/memguard/runtime.c": [
+        "resolve", "before_fork", "after_fork_parent", "after_fork_child", "initialize",
+        "mg_initialize", "initialize_at_startup", "mg_real_malloc", "mg_real_free", "mg_real_realloc",
+        "mg_real_usable"],
+    "src/memguard/slab.c": [
+        "guard_slots", "mg_slot_initialize", "mg_slot_contains", "next_slot", "protect",
+        "mg_slot_allocate", "require_state", "mg_slot_access", "mg_slot_restore", "mg_slot_release",
+        "mg_slot_lock", "mg_slot_unlock"],
     "src/sealed_region_linux.cpp": [
         "lorica::detail::sealed_region::sealed_region", "lorica::detail::sealed_region::~sealed_region"],
     "src/sealed_region_windows.cpp": [

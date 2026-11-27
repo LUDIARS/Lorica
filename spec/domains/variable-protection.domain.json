@@ -5,7 +5,10 @@
   "templateRules": [],
   "membership": [
     {"pathPattern": "(^|/)(include/lorica/(sealed_value|sealed_pack|detail/sealed_region)\\.hpp|src/sealed_region_(windows|linux)\\.cpp)$"},
-    {"pathPattern": "(^|/)examples/packing/(main\\.cpp|CMakeLists\\.txt)$"}
+    {"pathPattern": "(^|/)examples/packing/(main\\.cpp|CMakeLists\\.txt)$"},
+    {"pathPattern": "^spec/(domains/variable-protection\\.domain\\.json|feature/sealed-(packs|values)\\.md)$"},
+    {"pathPattern": "^spec/plan/(2026-10-28-variable-protection-evidence|2026-11-13-protection-review-evidence)\\.md$"},
+    {"pathPattern": "^spec/tasks/(2026-10-28-variable-protection|2026-11-12-sealed-packs)\\.md$"}
   ],
   "specRefs": ["spec/feature/sealed-values.md", "spec/feature/sealed-packs.md"],
   "rationale": "Dedicated page ownership and immutable copy-out access form one protection contract, with no general allocator or cryptography; a pack is a write-once staging buffer sealed by the same OS wrapper, and the packing demo shows it with its costs."

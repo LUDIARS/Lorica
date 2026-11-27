@@ -3,7 +3,14 @@
   "description": "Apply explicit compiler/linker mitigations (baseline and extended profiles) and unsafe C API rejection to locally built targets, select ISO C++23 for cxx_std_23 where CMake maps it to a draft mode, and distribute the library as a CMake package; reject unsupported configurations.",
   "presetRules": [],
   "templateRules": [],
-  "membership": [{"pathPattern": "(^|/)cmake/(LoricaHardening\\.cmake|LoricaInject\\.cmake|LoricaConfig\\.cmake\\.in)$"}, {"pathPattern": "^CMakeLists\\.txt$"}, {"pathPattern": "(^|/)include/lorica/unsafe_api\\.hpp$"}],
+  "membership": [
+    {"pathPattern": "^cmake/(LoricaHardening|LoricaInject|LoricaCxxStandard(Override)?)\\.cmake$"},
+    {"pathPattern": "^(CMakeLists\\.txt|cmake/LoricaConfig\\.cmake\\.in|include/lorica/unsafe_api\\.hpp)$"},
+    {"pathPattern": "^(\\.gitignore|\\.revisor-version|AGENTS\\.md|DEPENDENCIES\\.md)$"},
+    {"pathPattern": "^spec/(domains/build-hardening\\.domain\\.json|feature/security-contracts\\.md)$"},
+    {"pathPattern": "^spec/plan/(2026-10-28-implementation-evidence|2026-11-10-extended-hardening-evidence|2026-11-11-profile-integration|2026-11-13-(comprehensive-review|cxx23)-evidence)\\.md$"},
+    {"pathPattern": "^spec/tasks/(2026-10-28-security-foundation|2026-11-10-extended-hardening-and-checked-apis|2026-11-13-cxx23-full-support)\\.md$"}
+  ],
   "specRefs": ["spec/feature/security-contracts.md"],
   "rationale": "Build policy is independent of runtime input validation and cannot retrofit precompiled dependencies."
 }

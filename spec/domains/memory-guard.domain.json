@@ -1,0 +1,16 @@
+{
+  "name": "memory-guard",
+  "description": "Opt-in Linux ELF heap monitoring, allocator interposition, build selection and verification.",
+  "presetRules": [],
+  "templateRules": [],
+  "membership": [
+    {"pathPattern": "^src/memguard/"},
+    {"pathPattern": "^include/lorica/memguard\\.h$"},
+    {"pathPattern": "^cmake/LoricaMemguard(Target)?\\.cmake$"},
+    {"pathPattern": "^tests/memguard/"},
+    {"pathPattern": "^tests/memguard_refusals\\.cmake$"},
+    {"pathPattern": "^spec/(feature/memguard\\.md|tasks/2026-11-27-memguard-v1\\.md|domains/memory-guard\\.domain\\.json)$"}
+  ],
+  "specRefs": ["spec/feature/memguard.md", "spec/test/verification.md"],
+  "rationale": "Heap monitoring is independently detachable from the boundary and protection components."
+}

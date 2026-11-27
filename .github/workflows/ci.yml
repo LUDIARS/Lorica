@@ -15,6 +15,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  memguard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - {cc: gcc, cxx: g++}
+          - {cc: clang, cxx: clang++}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DLORICA_BUILD_TESTS=ON -DLORICA_BUILD_MEMGUARD=ON
+          "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror"
+      - name: Build
+        run: >
+          cmake --build build -j 4 --target lorica_memguard_off
+          lorica_memguard_canary lorica_memguard_guard-page lorica_memguard_sampled
+          lorica_memguard_bootstrap
+      - name: Test memguard
+        run: ctest --test-dir build -R '^lorica\.memguard\.' --output-on-failure --no-tests=error
+      - name: Verify the ELF ABI and dependency order
+        run: >
+          python3 tests/memguard/check_elf.py build/liblorica_memguard.so.0
+          build/tests/memguard/lorica_memguard_canary build/tests/memguard/lorica_memguard_off
+
   linux:
     name: linux (${{ matrix.compiler }}, ${{ matrix.build_type }})
     runs-on: ubuntu-24.04

@@ -138,6 +138,14 @@ It does not protect prebuilt dependencies, prove every object has instrumentatio
 or make a compromised process trustworthy. Later conflicting build flags can
 weaken protection: inspect actual commands and artifacts. No universal memory
 barrier, secure allocator, cryptography or authentication is implemented here.
+
+### Detachable Linux heap monitoring
+
+Build the optional component with `-DLORICA_BUILD_MEMGUARD=ON`, then use
+`find_package(Lorica REQUIRED COMPONENTS memguard)` and
+`lorica_enable_memguard(my_app MODE canary)`. The modes are `off`, `canary`,
+`guard-page`, and `sampled`. The active modes require Linux with glibc.
+`off` adds zero build or runtime footprint. See the [memguard contract](spec/feature/memguard.md).
 `std::atomic_thread_fence` (thread ordering) is unrelated to these protections.
 
 C++23 support is a build property; it adds no runtime check or security guarantee.

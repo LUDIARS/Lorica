@@ -61,6 +61,9 @@ else()
         PATTERN contract_violation.hpp EXCLUDE)
 endif()
 
+include(cmake/LoricaMemguard.cmake)
+include(cmake/LoricaMemguardTarget.cmake)
+
 option(LORICA_BUILD_TESTS "Build boundary contract tests" OFF)
 option(LORICA_BUILD_FUZZER "Build Clang libFuzzer target (test use only)" OFF)
 option(LORICA_TEST_REQUIRE_EXTENDED "Fail configuration when the extended-profile tests cannot run" OFF)
@@ -70,6 +73,7 @@ if(LORICA_BUILD_TESTS)
     endif()
     enable_testing()
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_subdirectory(tests/memguard)
     # A check the toolchain cannot run is registered disabled: CTest reports it as
     # not run, never as passed.
     function(lorica_add_disabled_test name)
@@ -538,6 +542,6 @@ write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/LoricaConfigVersion
     VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/LoricaConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/LoricaConfigVersion.cmake
-    cmake/LoricaHardening.cmake cmake/LoricaContracts.cmake cmake/LoricaInject.cmake
+    cmake/LoricaHardening.cmake cmake/LoricaContracts.cmake cmake/LoricaInject.cmake cmake/LoricaMemguard.cmake
     cmake/LoricaCxxStandard.cmake cmake/LoricaCxxStandardOverride.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Lorica)
