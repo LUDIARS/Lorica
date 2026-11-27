@@ -35,6 +35,7 @@ ABI/handle registry is promised in v0.1.
 | LR-BUILD-02 | External injection requires nonempty target allowlist; an unknown profile fails |
 | LR-BUILD-03 | EXTENDED requires every platform-specific protection in the profile table below, or fails configuration |
 | LR-BUILD-04 | `lorica_deprecate_unsafe_apis` turns uses of the unbounded C copy/format functions in a target's C++ sources into compile errors, within the limits of SPEC-LR-UNSAFE-API, or refuses the target |
+| LR-BUILD-05 | Opt-in tree hardening applies the requested protections to the root and its statically discoverable local build dependencies |
 | LR-ARTIFACT-01 | Verifier rejects missing selected metadata; never claims full coverage |
 
 ## Build profiles {#SPEC-LR-EXTENDED}
@@ -43,6 +44,38 @@ ABI/handle registry is promised in v0.1.
 strict profile or upgrades an existing baseline. Repeated calls retain the
 strongest requested profile. Both the direct API and top-level injection use
 the same target property to select a single libc++ mode at generation time.
+
+### Target-tree hardening (LR-BUILD-05)
+
+Implementation task: `actio:1d81e651-7d47-4002-a5e8-e86c008d25a3`.
+
+```text
+C-1 lorica_harden_target_tree(target, …): Validate a concrete local root immediately and apply the requested protections to the completed local link and object-source closure.
+C-2 _lorica_apply_hardening_tree(target, …): Store sorted unique reachable imported target names in LORICA_UNHARDENED_IMPORTED_DEPS and report nonempty lists at configure time.
+C-3 _lorica_target_graph_closure(root, …): Refuse dependency expressions that cannot be resolved statically and directory-scoped imports that are invisible from the top level.
+C-4 _lorica_apply_requested(): Apply tree hardening only when LORICA_HARDEN_LOCAL_DEPS is enabled, retaining single-target injection by default.
+```
+
+Call `lorica_harden_target_tree(app [EXTENDED] [DEPRECATE_UNSAFE_APIS])`
+via `find_package(Lorica)` or `add_subdirectory`. The walk runs at the end of
+top-level configuration, so link declarations after the call are included.
+Interface libraries and aliases forward the walk to their dependencies. The
+walk considers literal edges across configurations and traverses imported
+targets' interfaces. Only local compiled targets receive the flags. Imported
+targets are reported by canonical name, including imported interface targets
+declared at the top level or made globally visible from a child directory.
+Raw library paths and linker names have no target metadata and cannot be
+reported as imported targets or retrofitted with compiler protections.
+Expose imported targets and their aliases to the top level. If a bare link
+name in a scope with hidden imports cannot be resolved, use a library path or
+make its target visible so the walk can distinguish raw links from scoped
+aliases.
+
+`EXTENDED` upgrades targets as in `lorica_harden_target`. Unsafe API rejection
+has the same restrictions as `lorica_deprecate_unsafe_apis` and applies to every
+eligible target when requested. Set `-DLORICA_HARDEN_LOCAL_DEPS=ON` to opt into
+the same behavior for `LORICA_TARGETS` in `LoricaInject.cmake`. Sanitizers,
+memguard and the contract semantic keep their existing selection rules.
 
 | Protection | Linux baseline (GCC or Clang) | Linux EXTENDED |
 | --- | --- | --- |

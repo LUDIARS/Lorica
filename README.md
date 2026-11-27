@@ -54,8 +54,14 @@ Every listed target must exist and be locally compiled. Single-config generators
 the build type: an empty one gets no FORTIFY, which EXTENDED does not refuse.
 Boundary checks still require call-site adoption; loading a DLL cannot retrofit
 them into arbitrary C++.
-The injection hook requires being the top-level configure and is not a dependency
-graph traversal. Explicitly list each source-built library requiring mitigation.
+The injection hook runs at top-level configuration and defaults to hardening only
+the listed targets. Add `-DLORICA_HARDEN_LOCAL_DEPS=ON` to include their local
+source-built dependencies. In CMake code, use
+`lorica_harden_target_tree(my_service [EXTENDED] [DEPRECATE_UNSAFE_APIS])`.
+At the end of configuration, Lorica reports reachable imported targets in
+`LORICA_UNHARDENED_IMPORTED_DEPS` on each root. Dependency expressions Lorica
+cannot resolve statically and imported targets hidden from the top level fail
+configuration. [Target-tree contract](spec/feature/security-contracts.md#target-tree-hardening-lr-build-05)
 
 ```cpp
 #include <lorica/checked_size.hpp>

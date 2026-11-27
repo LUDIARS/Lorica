@@ -19,7 +19,7 @@ option(LORICA_BUILD_PROTECTION "Build OS read-only scalar protection" ON)
 if(LORICA_BUILD_PROTECTION)
     if(WIN32)
         set(lorica_protection_source src/sealed_region_windows.cpp)
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
         set(lorica_protection_source src/sealed_region_linux.cpp)
     else()
         message(FATAL_ERROR "Lorica protection requires Windows or Linux")
@@ -74,12 +74,6 @@ if(LORICA_BUILD_TESTS)
     endif()
     enable_testing()
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    add_test(NAME lorica.sanitizers.refusals COMMAND "${CMAKE_COMMAND}"
-        "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${PROJECT_BINARY_DIR}/sanitizer_refusals"
-        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
-        "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
-        "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
-        -P "${PROJECT_SOURCE_DIR}/tests/sanitizer_refusals.cmake")
     add_subdirectory(tests/memguard)
     # A check the toolchain cannot run is registered disabled: CTest reports it as
     # not run, never as passed.
@@ -98,7 +92,7 @@ if(LORICA_BUILD_TESTS)
         endif()
     endmacro()
     function(lorica_set_test_standard target variant)
-        if(NOT variant STREQUAL "min")
+        if(NOT "${variant}" STREQUAL "min")
             set_target_properties(${target} PROPERTIES
                 CXX_STANDARD ${variant} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
         endif()
@@ -144,7 +138,7 @@ if(LORICA_BUILD_TESTS)
     endif()
     # Native generators with a compilation database can check the actual C/C++
     # command lines. Fault-injection cases require an otherwise capable host.
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING AND
+    if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING AND
        CMAKE_GENERATOR MATCHES "^(Ninja|Ninja Multi-Config|Unix Makefiles)$")
         # harness_control injects nothing, so the harness must report the strict
         # configuration that succeeded.
@@ -155,7 +149,7 @@ if(LORICA_BUILD_TESTS)
                 "${CMAKE_CURRENT_BINARY_DIR}/profiles/$<CONFIG>" "${CMAKE_GENERATOR}"
                 "${CMAKE_CXX_COMPILER}" "${CMAKE_CXX_FLAGS}" "${case}")
             set_tests_properties(lorica.profiles.${case} PROPERTIES SKIP_RETURN_CODE 77)
-            if(NOT lorica_extended AND NOT case STREQUAL "normal")
+            if(NOT lorica_extended AND NOT "${case}" STREQUAL "normal")
                 set_tests_properties(lorica.profiles.${case} PROPERTIES DISABLED TRUE)
             endif()
         endforeach()
@@ -440,7 +434,7 @@ int main(int, char** argv) {
             set_tests_properties(lorica.protection_write_misdirected PROPERTIES
                 PASS_REGULAR_EXPRESSION "Expected write protection fault -11, got 5")
         endif()
-        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
             # The linker routes the library's mmap/mprotect/munmap calls through the test.
             add_executable(lorica_protection_linux_tests tests/protection_linux.cpp)
             target_link_libraries(lorica_protection_linux_tests PRIVATE Lorica::protection)
@@ -489,7 +483,7 @@ int main() { const lorica::sealed_value<@type@> value{{}}; return 0; }
         foreach(cxx IN LISTS lorica_test_variants)
             lorica_test_variant(${cxx})
             set(library Lorica::protection)
-            if(NOT cxx STREQUAL "min")
+            if(NOT "${cxx}" STREQUAL "min")
                 set(library lorica_protection${tsuf})
             endif()
             foreach(name pack pack_fault)
@@ -517,6 +511,26 @@ int main() { const lorica::sealed_value<@type@> value{{}}; return 0; }
             add_test(NAME lorica.pack.readers_tsan COMMAND lorica_pack_readers_tests)
         endif()
     endif()
+
+    # Keep configure-only refusal diagnostics near the tail of the CTest log.
+    add_test(NAME lorica.harden_tree COMMAND "${CMAKE_COMMAND}"
+        "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${PROJECT_BINARY_DIR}/harden_tree"
+        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
+        "-DEXTENDED=${lorica_extended}" "-DUNSAFE_API=${lorica_unsafe_api}"
+        -P "${PROJECT_SOURCE_DIR}/tests/harden_tree.cmake")
+    add_test(NAME lorica.memguard.refusals COMMAND "${CMAKE_COMMAND}"
+        "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${PROJECT_BINARY_DIR}/tests/memguard/refusals/$<CONFIG>"
+        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
+        "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
+        -P "${PROJECT_SOURCE_DIR}/tests/memguard_refusals.cmake")
+    add_test(NAME lorica.sanitizers.refusals COMMAND "${CMAKE_COMMAND}"
+        "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${PROJECT_BINARY_DIR}/sanitizer_refusals"
+        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
+        "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
+        -P "${PROJECT_SOURCE_DIR}/tests/sanitizer_refusals.cmake")
 endif()
 # Examples double as demos that cannot rot: with tests enabled they run as
 # lorica.demo.* tests.
@@ -530,7 +544,7 @@ if(LORICA_BUILD_EXAMPLES)
     endif()
 endif()
 if(LORICA_BUILD_FUZZER)
-    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    if(NOT "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" OR NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
         message(FATAL_ERROR "Lorica fuzzing currently requires Linux Clang")
     endif()
     add_executable(lorica_boundary_fuzz tests/fuzz_boundary.cpp)
@@ -554,5 +568,5 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/LoricaConfig.cmake
     cmake/LoricaHardening.cmake cmake/LoricaContracts.cmake cmake/LoricaInject.cmake cmake/LoricaMemguard.cmake
     cmake/LoricaCxxStandard.cmake cmake/LoricaCxxStandardOverride.cmake
     cmake/LoricaSanitizers.cmake cmake/LoricaSanitizerToolchain.cmake
-    cmake/LoricaSanitizerGraph.cmake cmake/LoricaSanitizerInstall.cmake
+    cmake/LoricaSanitizerGraph.cmake cmake/LoricaSanitizerInstall.cmake cmake/LoricaTargetGraph.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Lorica)

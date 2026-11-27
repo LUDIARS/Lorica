@@ -1,6 +1,7 @@
 @PACKAGE_INIT@
 set_and_check(LORICA_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/LoricaTargetGraph.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaHardening.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaContracts.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaMemguard.cmake")

@@ -1,4 +1,5 @@
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/LoricaTargetGraph.cmake")
 
 # The header lorica_deprecate_unsafe_apis force-includes, kept as a global property
 # so functions called from any directory read the same path: the installed
@@ -58,7 +59,7 @@ function(_lorica_prepare_checks)
     endforeach()
     string(SHA256 signature "${inputs}")
     get_property(previous GLOBAL PROPERTY _LORICA_PROBE_SIGNATURE)
-    if(NOT signature STREQUAL previous)
+    if(NOT "${signature}" STREQUAL "${previous}")
         get_cmake_property(keys CACHE_VARIABLES)
         foreach(key IN LISTS keys)
             if(key MATCHES "^_LORICA_PROBE_")
@@ -193,11 +194,11 @@ function(_lorica_linux_capabilities target out)
                     target_compile_options("${target}" PRIVATE
                         "$<$<AND:$<COMPILE_LANGUAGE:${lang}>,$<CONFIG:${config}>,$<NOT:$<OR:$<STREQUAL:$<TARGET_PROPERTY:LORICA_SANITIZER_MODE>,asan>,$<STREQUAL:$<TARGET_PROPERTY:LORICA_SANITIZER_MODE>,asan-ubsan>>>>:SHELL:-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=${selected}>")
                 endif()
-                if(NOT selected STREQUAL preferred)
+                if(NOT "${selected}" STREQUAL "${preferred}")
                     _lorica_warn_once("${lang}_${upper}_FORTIFY"
                         "${lang} ${config} cannot enable FORTIFY ${preferred} (selected level ${selected})")
                 endif()
-            elseif(NOT selected STREQUAL "3")
+            elseif(NOT "${selected}" STREQUAL "3")
                 set(${out} "EXTENDED requires effective _FORTIFY_SOURCE=3 for ${lang} ${config}" PARENT_SCOPE)
                 return()
             endif()
@@ -219,7 +220,7 @@ function(_lorica_apply_baseline target kind)
                 target_link_options("${target}" PRIVATE /HIGHENTROPYVA)
             endif()
         endif()
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
         target_compile_options("${target}" PRIVATE
             "$<$<COMPILE_LANGUAGE:C,CXX>:-fstack-protector-strong>")
         _lorica_linux_capabilities("${target}" unused_reason)
@@ -233,7 +234,7 @@ function(_lorica_apply_baseline target kind)
         if(kind MATCHES "^(EXECUTABLE|SHARED_LIBRARY|MODULE_LIBRARY)$")
             target_link_options("${target}" PRIVATE -Wl,-z,relro,-z,now,-z,noexecstack)
         endif()
-        if(kind STREQUAL "EXECUTABLE")
+        if("${kind}" STREQUAL "EXECUTABLE")
             target_link_options("${target}" PRIVATE -pie)
         endif()
     else()
@@ -252,9 +253,9 @@ function(_lorica_extended_unsupported out)
     if(NOT CMAKE_CXX_COMPILER_LOADED)
         set(reason "the CXX language is not enabled; Lorica's build functions require it")
     elseif(MSVC AND WIN32)
-        if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" OR MSVC_VERSION LESS 1944)
+        if(NOT "${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC" OR MSVC_VERSION LESS 1944)
             set(reason "EXTENDED needs MSVC 19.44 (Visual Studio 2022 17.14) or newer for STL hardening")
-        elseif(NOT CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+        elseif(NOT "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" STREQUAL "x64")
             set(reason "EXTENDED supports MSVC x64 only (CET shadow stack compatibility)")
         else()
             cmake_push_check_state(RESET)
@@ -274,9 +275,9 @@ function(_lorica_extended_unsupported out)
                 set(reason "EXTENDED requires STL hardening, destructor tombstones and /CETCOMPAT")
             endif()
         endif()
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
-        if((CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 12) OR
-           (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 18))
+    elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+        if(("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 12) OR
+           ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 18))
             set(reason "EXTENDED needs GCC 12 or Clang 18 or newer")
         elseif(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|aarch64|arm64|ARM64)$")
             set(reason "EXTENDED supports x86-64 and AArch64 only, not ${CMAKE_SYSTEM_PROCESSOR}")
@@ -361,7 +362,7 @@ function(lorica_harden_target target)
     get_target_property(kind "${target}" TYPE)
     get_target_property(applied "${target}" LORICA_HARDENED)
     get_target_property(profile "${target}" LORICA_HARDENING_PROFILE)
-    if(arg_EXTENDED AND NOT profile STREQUAL "extended")
+    if(arg_EXTENDED AND NOT "${profile}" STREQUAL "extended")
         _lorica_extended_unsupported(reason)
         if(reason)
             message(FATAL_ERROR "Lorica: ${reason}; no silent fallback")
@@ -372,10 +373,55 @@ function(lorica_harden_target target)
         set_property(TARGET "${target}" PROPERTY LORICA_HARDENED TRUE)
         set_property(TARGET "${target}" PROPERTY LORICA_HARDENING_PROFILE baseline)
     endif()
-    if(arg_EXTENDED AND NOT profile STREQUAL "extended")
+    if(arg_EXTENDED AND NOT "${profile}" STREQUAL "extended")
         _lorica_apply_extended("${target}" "${kind}")
         set_property(TARGET "${target}" PROPERTY LORICA_HARDENING_PROFILE extended)
     endif()
+endfunction()
+
+# Apply the options to the final closure using the single-target entry points.
+function(_lorica_apply_hardening_tree root extended deprecate)
+    _lorica_target_graph_inventory("${CMAKE_BINARY_DIR}" directories unused_targets)
+    _lorica_target_graph_scoped_imports("${directories}" scoped_imports scoped_directories)
+    _lorica_target_graph_closure("${root}" "${scoped_imports}" "${scoped_directories}"
+        "Lorica hardening tree" targets unused_links)
+    set(imported_deps "")
+    foreach(target IN LISTS targets)
+        get_property(imported TARGET "${target}" PROPERTY IMPORTED)
+        get_property(kind TARGET "${target}" PROPERTY TYPE)
+        if(imported)
+            list(APPEND imported_deps "${target}")
+        elseif(kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+            lorica_harden_target("${target}" ${extended})
+            if(deprecate)
+                # The tree walk already sees the final sources and PCH.
+                _lorica_check_unsafe_api_target("${target}")
+                _lorica_apply_unsafe_api_rejection("${target}" FALSE)
+            endif()
+        endif()
+    endforeach()
+    list(SORT imported_deps)
+    set_property(TARGET "${root}" PROPERTY LORICA_UNHARDENED_IMPORTED_DEPS "${imported_deps}")
+    if(NOT "${imported_deps}" STREQUAL "")
+        list(JOIN imported_deps ", " names)
+        message(STATUS "Lorica hardening tree: '${root}' has unhardened imported dependencies: ${names}")
+    endif()
+endfunction()
+
+# The graph is read at the end of top-level configuration, including late links.
+function(lorica_harden_target_tree target)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "EXTENDED;DEPRECATE_UNSAFE_APIS" "" "")
+    if(DEFINED arg_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR "Lorica: unknown lorica_harden_target_tree arguments: ${arg_UNPARSED_ARGUMENTS}")
+    endif()
+    _lorica_require_compiled_target("${target}")
+    set(extended "")
+    if(arg_EXTENDED)
+        set(extended EXTENDED)
+    endif()
+    # Freeze the arguments now because DEFER evaluates them in the top-level scope.
+    cmake_language(EVAL CODE
+        "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL _lorica_apply_hardening_tree [[${target}]] [[${extended}]] [[${arg_DEPRECATE_UNSAFE_APIS}]])")
 endfunction()
 
 # Why lorica_deprecate_unsafe_apis (LR-BUILD-04) cannot cover this toolchain, or
@@ -389,12 +435,12 @@ function(_lorica_unsafe_api_unsupported out)
     if(NOT CMAKE_CXX_COMPILER_LOADED)
         set(reason "the CXX language is not enabled; Lorica's build functions require it")
     elseif(MSVC AND WIN32)
-        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
             set(reason "unsafe API rejection does not support clang-cl, which ignores /we4996")
         endif()
     elseif(WIN32)
         set(reason "unsafe API rejection does not support MinGW, whose C library does not deprecate these functions")
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
         check_source_compiles(CXX [=[
 #if defined(__has_include)
 #if __has_include(<gnu/libc-version.h>)
@@ -443,21 +489,13 @@ function(_lorica_check_unsafe_api_target target)
             continue()
         endif()
         get_source_file_property(language "${source}" TARGET_DIRECTORY "${target}" LANGUAGE)
-        if(language STREQUAL "C" OR (NOT language AND source MATCHES "\\.c$"))
+        if("${language}" STREQUAL "C" OR (NOT language AND source MATCHES "\\.c$"))
             message(FATAL_ERROR "Lorica: ${target} has C source ${source}; unsafe API rejection covers C++ sources only, so move C sources to another target")
         endif()
     endforeach()
 endfunction()
 
-# lorica_deprecate_unsafe_apis(<target>) (LR-BUILD-04): a use of the unbounded C
-# copy and format functions in the target's C++ sources fails to compile. GCC and
-# Clang force-include <lorica/unsafe_api.hpp> and make deprecation warnings errors;
-# MSVC makes deprecation warning C4996 an error. Either way every deprecation in
-# the target becomes an error, not only these six. Unsupported toolchains and
-# targets with C sources or precompiled headers are refused; precompiled headers
-# inherited from linked targets are switched off. C++20 module units cannot take a
-# force-included header and fail to compile.
-function(lorica_deprecate_unsafe_apis target)
+function(_lorica_apply_unsafe_api_rejection target defer_check)
     _lorica_require_compiled_target("${target}")
     get_target_property(applied "${target}" LORICA_UNSAFE_APIS_DEPRECATED)
     if(applied)
@@ -485,7 +523,21 @@ function(lorica_deprecate_unsafe_apis target)
     # A precompiled header inherited from a linked target is compiled as a system header.
     set_property(TARGET "${target}" PROPERTY DISABLE_PRECOMPILE_HEADERS ON)
     set_property(TARGET "${target}" PROPERTY LORICA_UNSAFE_APIS_DEPRECATED TRUE)
-    # A deferred call's arguments are read when it runs, so the name is put in now.
-    cmake_language(EVAL CODE
-        "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL _lorica_check_unsafe_api_target [[${target}]])")
+    if(defer_check)
+        # A deferred call's arguments are read when it runs, so the name is put in now.
+        cmake_language(EVAL CODE
+            "cmake_language(DEFER DIRECTORY [[${CMAKE_SOURCE_DIR}]] CALL _lorica_check_unsafe_api_target [[${target}]])")
+    endif()
+endfunction()
+
+# lorica_deprecate_unsafe_apis(<target>) (LR-BUILD-04): a use of the unbounded C
+# copy and format functions in the target's C++ sources fails to compile. GCC and
+# Clang force-include <lorica/unsafe_api.hpp> and make deprecation warnings errors;
+# MSVC makes deprecation warning C4996 an error. Either way every deprecation in
+# the target becomes an error, not only these six. Unsupported toolchains and
+# targets with C sources or precompiled headers are refused; precompiled headers
+# inherited from linked targets are switched off. C++20 module units cannot take a
+# force-included header and fail to compile.
+function(lorica_deprecate_unsafe_apis target)
+    _lorica_apply_unsafe_api_rejection("${target}" TRUE)
 endfunction()

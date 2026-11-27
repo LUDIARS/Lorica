@@ -1,10 +1,10 @@
 {
   "name": "build-hardening",
-  "description": "Apply explicit compiler/linker mitigations (baseline and extended profiles) and unsafe C API rejection to locally built targets, select ISO C++23 for cxx_std_23 where CMake maps it to a draft mode, and distribute the library as a CMake package; reject unsupported configurations.",
+  "description": "Apply compiler/linker mitigations and unsafe C API rejection to selected local targets or their dependency closure, select ISO C++23, and distribute Lorica as a CMake package.",
   "presetRules": [],
   "templateRules": [],
   "membership": [
-    {"pathPattern": "^cmake/(LoricaHardening|LoricaInject|LoricaCxxStandard(Override)?|LoricaSanitizer(s|Graph|Install|Toolchain))\\.cmake$"},
+    {"pathPattern": "^cmake/(LoricaHardening|LoricaInject|LoricaCxxStandard(Override)?|LoricaSanitizer(s|Graph|Install|Toolchain)|LoricaTargetGraph)\\.cmake$"},
     {"pathPattern": "^(CMakeLists\\.txt|cmake/LoricaConfig\\.cmake\\.in|include/lorica/unsafe_api\\.hpp)$"},
     {"pathPattern": "^(\\.gitignore|\\.revisor-version|AGENTS\\.md|DEPENDENCIES\\.md)$"},
     {"pathPattern": "^spec/(domains/build-hardening\\.domain\\.json|feature/(security-contracts|sanitizers)\\.md)$"},

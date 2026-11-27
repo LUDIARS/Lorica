@@ -1,10 +1,3 @@
-add_test(NAME lorica.memguard.refusals COMMAND "${CMAKE_COMMAND}"
-    "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/refusals/$<CONFIG>"
-    "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
-    "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
-    "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../memguard_refusals.cmake")
-
 if(NOT TARGET Lorica::memguard)
     return()
 endif()

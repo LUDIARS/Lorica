@@ -52,8 +52,13 @@ cmake -S /service/source -B /service/build -DCMAKE_BUILD_TYPE=Release \
 列挙するターゲットはすべて存在し、ローカルでコンパイルされるものでなければなりません。単一構成の
 ジェネレータにはビルド種別が必要です。空のビルド種別では FORTIFY が付かず、EXTENDED もそれを拒否しません。
 境界検査は呼び出し側での採用が引き続き必要です。DLL を読み込んでも任意の C++ に後付けはできません。
-注入フックはトップレベルの configure であることを前提とし、依存グラフをたどるものではありません。
-保護が必要なソースビルドのライブラリは、それぞれ明示的に列挙してください。
+注入フックはトップレベルの configure で動作し、既定では列挙したターゲットに保護を適用します。
+`-DLORICA_HARDEN_LOCAL_DEPS=ON` を指定すると、ローカルでビルドする依存先にも適用します。
+CMake コードからは `lorica_harden_target_tree(my_service [EXTENDED] [DEPRECATE_UNSAFE_APIS])`
+を使えます。configure の終盤に、到達した IMPORTED ターゲットをルートごとの
+`LORICA_UNHARDENED_IMPORTED_DEPS` に記録します。依存を静的に解決できない式やトップレベルから
+見えない IMPORTED ターゲットがある場合は、configure が失敗します。
+[依存ツリーの契約](spec/feature/security-contracts.md#target-tree-hardening-lr-build-05)
 
 ```cpp
 #include <lorica/checked_size.hpp>
