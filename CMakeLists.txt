@@ -63,6 +63,7 @@ endif()
 
 include(cmake/LoricaMemguard.cmake)
 include(cmake/LoricaMemguardTarget.cmake)
+include(cmake/LoricaSanitizers.cmake)
 
 option(LORICA_BUILD_TESTS "Build boundary contract tests" OFF)
 option(LORICA_BUILD_FUZZER "Build Clang libFuzzer target (test use only)" OFF)
@@ -73,6 +74,12 @@ if(LORICA_BUILD_TESTS)
     endif()
     enable_testing()
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME lorica.sanitizers.refusals COMMAND "${CMAKE_COMMAND}"
+        "-DMODULE_DIR=${PROJECT_SOURCE_DIR}/cmake" "-DWORK_DIR=${PROJECT_BINARY_DIR}/sanitizer_refusals"
+        "-DGENERATOR=${CMAKE_GENERATOR}" "-DPLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
+        "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
+        -P "${PROJECT_SOURCE_DIR}/tests/sanitizer_refusals.cmake")
     add_subdirectory(tests/memguard)
     # A check the toolchain cannot run is registered disabled: CTest reports it as
     # not run, never as passed.
@@ -222,9 +229,11 @@ int main(int, char** argv) {
                 endif()
             endif()
             add_executable(${target} tests/hardening.cpp)
+            set(mode "$<TARGET_PROPERTY:${target},LORICA_SANITIZER_MODE>")
+            set(check_fortify "$<AND:${lorica_fortified},$<NOT:$<OR:$<STREQUAL:${mode},asan>,$<STREQUAL:${mode},asan-ubsan>>>>")
             target_compile_features(${target} PRIVATE cxx_std_${standard})
             target_compile_definitions(${target} PRIVATE
-                "$<${lorica_fortified}:LORICA_TEST_EXPECT_FORTIFY=3>")
+                "$<${check_fortify}:LORICA_TEST_EXPECT_FORTIFY=3>")
             lorica_harden_target(${target})
             lorica_harden_target(${target} EXTENDED)
             lorica_harden_target(${target})
@@ -234,7 +243,7 @@ int main(int, char** argv) {
             # Skipped (77) in a configuration without the FORTIFY stop, never passed.
             add_test(NAME lorica.hardening_stops${suffix}.fortify
                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/hardening_fault.py
-                    $<TARGET_FILE:${target}> $<IF:${lorica_fortified},fortify,fortify-unchecked>)
+                    $<TARGET_FILE:${target}> "$<IF:${check_fortify},fortify,fortify-unchecked>")
             set_tests_properties(lorica.hardening_stops${suffix}.fortify PROPERTIES SKIP_RETURN_CODE 77)
         endforeach()
     else()
@@ -544,4 +553,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/LoricaConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/LoricaConfigVersion.cmake
     cmake/LoricaHardening.cmake cmake/LoricaContracts.cmake cmake/LoricaInject.cmake cmake/LoricaMemguard.cmake
     cmake/LoricaCxxStandard.cmake cmake/LoricaCxxStandardOverride.cmake
+    cmake/LoricaSanitizers.cmake cmake/LoricaSanitizerToolchain.cmake
+    cmake/LoricaSanitizerGraph.cmake cmake/LoricaSanitizerInstall.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Lorica)

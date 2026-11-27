@@ -131,11 +131,20 @@ and clang++ 18 at C++17/20/23 against the recorded states and must never report
 without those compilers or off Linux. The run over Lorica itself is recorded in
 `spec/plan/2026-11-13-constexpr-report.md` (0 witnessed). MSVC is not executed.
 
-## Sanitizers on Linux {#SPEC-LR-SANITIZERS}
+## Sanitizers {#SPEC-LR-SANITIZERS}
 
-The supported entry point is the whole registered suite in a GCC build with the
-sanitizer flags (Clang works the same where its sanitizer runtimes are installed);
-every test must pass, none is excluded:
+CI builds the [sanitizer profile](../feature/sanitizers.md) through external
+injection in a C/C++ consumer with static and object targets. Windows uses native
+MSVC x64 Release with ASan. Linux uses GCC with ASan, ASan+UBSan and TSan.
+Each build runs the consumer and checks that its artifact is rejected by the
+shipping verifier. The configure and install regressions check unsupported
+toolchains, conflicting modes and memguard, root/component/subdirectory install
+refusal and restoration of a previously absent or explicit skip-install cache.
+The artifact-parser fixtures cover PE imports and delay imports, ELF
+`DT_NEEDED` and dynamic symbols, and unrelated strings.
+
+CI also runs the whole registered Linux suite with GCC sanitizer flags. Clang
+can run the same suite when its sanitizer runtimes are installed:
 
 ```sh
 cmake -S . -B build-asan -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release \
@@ -156,7 +165,10 @@ stops the overflowing copy first) and the absurd-capacity check of
 randomizes mmap with more than 28 bits (GitHub's runners), ThreadSanitizer needs
 `sysctl vm.mmap_rnd_bits=28` first. `.github/workflows/ci.yml` runs both builds, the
 Linux GCC/Clang Release/Debug matrix and the Windows MSVC x64 Release build on every
-pull request and push to main.
+pull request and push to main. Under sanitizer flags the artifact verifier
+expects the instrumented executable to be rejected. The ELF fixtures for
+individual mitigation flags are built without sanitizer flags so each of
+those checks still runs.
 
 ## Release checks
 

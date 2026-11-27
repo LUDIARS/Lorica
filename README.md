@@ -146,6 +146,14 @@ Build the optional component with `-DLORICA_BUILD_MEMGUARD=ON`, then use
 `lorica_enable_memguard(my_app MODE canary)`. The modes are `off`, `canary`,
 `guard-page`, and `sampled`. The active modes require Linux with glibc.
 `off` adds zero build or runtime footprint. See the [memguard contract](spec/feature/memguard.md).
+
+For test builds, use `lorica_enable_sanitizers(my_app MODE asan)` on native
+MSVC x64 with the release shared CRT, or on 64-bit Linux with GCC or Clang.
+Linux also supports `asan-ubsan` and `tsan`. Apply the same mode to participating
+local library targets. External injection accepts `-DLORICA_SANITIZER=asan`,
+and the default `off` adds no build flags or sources. Active profiles refuse
+installation by default and cannot share a link closure with memguard.
+[Sanitizer profile contract](spec/feature/sanitizers.md)
 `std::atomic_thread_fence` (thread ordering) is unrelated to these protections.
 
 C++23 support is a build property; it adds no runtime check or security guarantee.

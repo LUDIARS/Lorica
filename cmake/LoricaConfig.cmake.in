@@ -4,6 +4,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/LoricaTargets.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaHardening.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaContracts.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaMemguard.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/LoricaSanitizers.cmake")
 # SPEC-LR-CXX23: find_package evaluates this file in the caller's scope, so
 # cxx_std_23 means ISO C++23 for the calling directory and its subdirectories.
 include("${CMAKE_CURRENT_LIST_DIR}/LoricaCxxStandard.cmake")

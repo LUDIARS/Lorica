@@ -46,6 +46,32 @@ def pe_fixture(flags=0x4160):
     return data
 
 
+def pe_import_fixture(*names, delay=False):
+    """Build file-backed PE import descriptors with regular or delayed names."""
+    fixture = pe_fixture()
+    optional = 88
+    optional_size = 240
+    raw = 512
+    rva = 0x1000
+    fixture.extend(bytes(raw + 512 - len(fixture)))
+    struct.pack_into("<H", fixture, 70, 1)
+    struct.pack_into("<H", fixture, 84, optional_size)
+    struct.pack_into("<I", fixture, optional + 60, raw)
+    struct.pack_into("<I", fixture, optional + 108, 16)
+    index, width, name_field = (13, 32, 4) if delay else (1, 20, 12)
+    struct.pack_into("<II", fixture, optional + 112 + 8 * index, rva, width * (len(names) + 1))
+    struct.pack_into("<IIII", fixture, optional + optional_size + 8, 512, rva, 512, raw)
+    for index, name in enumerate(names):
+        offset = raw + index * width
+        name_offset = 128 + index * 64
+        if delay:
+            struct.pack_into("<I", fixture, offset, 1)
+        struct.pack_into("<I", fixture, offset + name_field, rva + name_offset)
+        name = name.encode("ascii") + b"\0"
+        fixture[raw + name_offset:raw + name_offset + len(name)] = name
+    return fixture
+
+
 class PeFlagsTests(unittest.TestCase):
     def test_present(self):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -76,6 +102,30 @@ class PeFlagsTests(unittest.TestCase):
             struct.pack_into(layout, fixture, offset, value)
             with self.subTest(name), self.assertRaises(ValueError):
                 verifier.verify_pe(fixture)
+
+
+class PeImportsTests(unittest.TestCase):
+    def test_sanitizer_import(self):
+        for delay in (False, True):
+            with self.subTest(delay=delay), self.assertRaisesRegex(ValueError, "sanitizer runtime import"):
+                verifier.verify_pe(pe_import_fixture("KERNEL32.dll", "CLANG_RT.ASAN_DYNAMIC-X86_64.DLL", delay=delay))
+
+    def test_unrelated_import_and_section_text(self):
+        fixture = pe_import_fixture("kernel32.dll", "company-asan-tools.dll")
+        name = b"clang_rt.asan_dynamic-x86_64.dll\0"
+        fixture[-len(name):] = name
+        with contextlib.redirect_stdout(io.StringIO()):
+            verifier.verify_pe(fixture)
+
+    def test_unmapped_name_and_missing_table_sentinel(self):
+        fixture = pe_import_fixture("kernel32.dll")
+        struct.pack_into("<I", fixture, 524, 0xDEADBEEF)
+        with self.assertRaisesRegex(ValueError, "outside file-backed"):
+            verifier.verify_pe(fixture)
+        fixture = pe_import_fixture("kernel32.dll")
+        struct.pack_into("<I", fixture, 212, 20)
+        with self.assertRaisesRegex(ValueError, "unterminated PE import table"):
+            verifier.verify_pe(fixture)
 
 
 class ElfTextTests(unittest.TestCase):
@@ -109,6 +159,24 @@ class ElfTextTests(unittest.TestCase):
             with self.subTest(name), self.assertRaises(ValueError):
                 verify_elf_text(**changed)
 
+    def test_sanitizer_dependencies_include_each_needed_record(self):
+        for library in ("libasan.so.8", "libtsan.so.2", "libubsan.so.1", "libclang_rt.asan-x86_64.so"):
+            with self.subTest(library=library), self.assertRaisesRegex(ValueError, "sanitizer runtime dependency"):
+                verify_elf_text(needed=f" 0x0001 (NEEDED) Shared library: [{library}]",
+                                other=" 0x0001 (NEEDED) Shared library: [libc.so.6]")
+
+    def test_sanitizer_dynamic_symbols(self):
+        for name in ("__asan_init", "__tsan_init", "__ubsan_handle_add_overflow", "__lsan_init",
+                     "__msan_init", "__hwasan_init"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "sanitizer runtime symbol"):
+                verify_elf_text(symbols=f"Symbol table '.dynsym' contains 2 entries:\n"
+                                        f"  1: 00000000 0 FUNC GLOBAL DEFAULT UND {name}@VER (2)")
+
+    def test_unrelated_needed_and_runpath(self):
+        verify_elf_text(needed=" 0x0001 (NEEDED) Shared library: [libasanalyzer.so]",
+                        runpath=" 0x001d (RUNPATH) Library runpath: [/opt/libasan.so.8/__asan_init]",
+                        symbols="  1: 00000000 0 FUNC GLOBAL DEFAULT UND app__asan_init")
+
 
 class ExitCodeTests(unittest.TestCase):
     def run_tool(self, content):
@@ -120,6 +188,7 @@ class ExitCodeTests(unittest.TestCase):
     def test_exit_codes(self):
         self.assertEqual(self.run_tool(bytes(pe_fixture())), 0)
         self.assertEqual(self.run_tool(bytes(pe_fixture(0))), 1)
+        self.assertEqual(self.run_tool(bytes(pe_import_fixture("clang_rt.asan_dynamic-x86_64.dll"))), 1)
         self.assertEqual(self.run_tool(b"not an executable"), 1)
 
 

@@ -75,8 +75,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error -j 2
 
-  # GCC's sanitizer runtimes (the image's Clang has none). Every registered test
-  # runs; none is excluded. In the AddressSanitizer build
+  # GCC's sanitizer runtimes (the image's Clang has none). In the AddressSanitizer build
   # lorica.hardening_stops.fortify reports itself skipped (ASan reports the
   # overflowing copy before glibc's FORTIFY check can), never passed.
   sanitizers:
@@ -87,11 +86,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: address
+            mode: asan
+            flags: -fsanitize=address -fno-omit-frame-pointer
+            options: ""
           - name: address+undefined
+            mode: asan-ubsan
             flags: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
             options: ""
           # Also registers lorica.pack.readers_tsan and the shared-state oracle.
           - name: thread
+            mode: tsan
             flags: -fsanitize=thread
             options: -DLORICA_ANALYSIS_TSAN_ORACLE=ON
     steps:
@@ -114,6 +119,35 @@ jobs:
         run: cmake --build build -j 4
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error -j 2
+      - name: Configure injected profile
+        run: >
+          cmake -S tests/sanitizers -B profile -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$PWD/cmake/LoricaInject.cmake"
+          "-DLORICA_TARGETS=app;part;objects" -DLORICA_SANITIZER=${{ matrix.mode }}
+      - name: Build injected profile
+        run: cmake --build profile -j 4
+      - name: Test injected profile
+        run: ctest --test-dir profile --output-on-failure --no-tests=error -j 2
+
+  windows-asan:
+    name: Windows MSVC x64 ASan profile
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure injected profile
+        run: >
+          cmake -S tests/sanitizers -B profile -A x64
+          -DCMAKE_CONFIGURATION_TYPES=Release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
+          "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=$PWD/cmake/LoricaInject.cmake"
+          "-DLORICA_TARGETS=app;part;objects" -DLORICA_SANITIZER=asan
+      - name: Build injected profile
+        run: cmake --build profile --config Release
+      - name: Test injected profile
+        run: ctest --test-dir profile -C Release --output-on-failure --no-tests=error
 
   # Never run before this workflow existed: expect failures on the first runs.
   windows:

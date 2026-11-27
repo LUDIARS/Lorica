@@ -141,6 +141,14 @@ C++23 対応はビルド時の性質であり、実行時の検査やセキュ�
 `sampled` は glibc を使う Linux に対応します。`off` は監視用のソース、リンク設定、依存を
 追加しません。検出範囲は [memguard の仕様](spec/feature/memguard.md) を参照してください。
 
+検証ビルドでは `lorica_enable_sanitizers(my_app MODE asan)` を使えます。
+Windows はリリース共有 CRT のネイティブ MSVC x64、Linux は 64 ビット ABI の
+GCC または Clang に対応します。Linux では `asan-ubsan` と `tsan` も選べます。
+関連するローカルライブラリには同じモードを指定します。外部注入では
+`-DLORICA_SANITIZER=asan` を指定し、既定の `off` ではフラグやソースは追加されません。
+有効時は既定でインストールが拒否され、同じリンク閉包で memguard を併用できません。
+[サニタイザプロファイルの仕様](spec/feature/sanitizers.md)
+
 ## 契約 (C++26 のエミュレーション)
 
 契約は、アサーションと同じく正しいプログラムで成り立つことを述べるもので、役割 (事前条件、事後条件、

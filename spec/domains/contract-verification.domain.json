@@ -5,7 +5,7 @@
   "templateRules": [],
   "membership": [
     {"pathPattern": "(^|/)tests/(?!memguard_refusals\\.cmake$)[^/]+\\.(cpp|py|cmake)$"},
-    {"pathPattern": "(^|/)tests/(contract_modules|profiles)/[^/]+$"},
+    {"pathPattern": "(^|/)tests/(contract_modules|profiles|sanitizers)/[^/]+$"},
     {"pathPattern": "^(\\.github/workflows/ci\\.yml|spec/test/verification\\.md)$"},
     {"pathPattern": "^spec/domains/contract-verification\\.domain\\.json$"}
   ],
