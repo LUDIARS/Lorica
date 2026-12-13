@@ -362,6 +362,39 @@ int main(int, char** argv) {
             endforeach()
         endforeach()
     endforeach()
+    # SPEC-LR-CONTRACT-ORACLE: Lorica's own boundary and checked APIs under their
+    # contracts (tests/oracle), enforced; the same contracts over deliberately
+    # defective implementations must refuse each of them.
+    foreach(cxx IN LISTS lorica_test_variants)
+        lorica_test_variant(${cxx})
+        set(target lorica_contracts_oracle_boundary${tsuf})
+        add_executable(${target} tests/contracts_oracle_boundary.cpp)
+        target_link_libraries(${target} PRIVATE Lorica::contracts)
+        target_include_directories(${target} PRIVATE tests)
+        target_compile_definitions(${target} PRIVATE LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce)
+        set_target_properties(${target} PROPERTIES
+            CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+        lorica_set_test_standard(${target} ${cxx})
+        lorica_harden_target(${target})
+        add_test(NAME lorica.contracts.oracle_boundary${nsuf} COMMAND ${target})
+        set_tests_properties(lorica.contracts.oracle_boundary${nsuf} PROPERTIES
+            PASS_REGULAR_EXPRESSION "every contract held and every defect was caught")
+    endforeach()
+    foreach(standard IN ITEMS 20 23)
+        if("cxx_std_${standard}" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+            set(target lorica_contracts_oracle_checked_cxx${standard})
+            add_executable(${target} tests/contracts_oracle_checked.cpp)
+            target_link_libraries(${target} PRIVATE Lorica::contracts)
+            target_include_directories(${target} PRIVATE tests)
+            target_compile_definitions(${target} PRIVATE LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce)
+            set_target_properties(${target} PROPERTIES
+                CXX_STANDARD ${standard} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+            lorica_harden_target(${target})
+            add_test(NAME lorica.contracts.oracle_checked.cxx${standard} COMMAND ${target})
+            set_tests_properties(lorica.contracts.oracle_checked.cxx${standard} PROPERTIES
+                PASS_REGULAR_EXPRESSION "every contract held and every defect was caught")
+        endif()
+    endforeach()
     # What must not compile: built by its test only.
     foreach(cxx IN LISTS lorica_test_variants)
         lorica_test_variant(${cxx})

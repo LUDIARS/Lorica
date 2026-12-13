@@ -52,6 +52,13 @@ On MSVC, confirm from a detailed build log that each C++23 target compiles with
 switch in `AdditionalOptions`); the consumer paths (`find_package`,
 `LoricaInject.cmake`, subdirectories) are checked from the generated projects.
 
+## Contracts as the oracle of Lorica's own APIs (SPEC-LR-CONTRACT-ORACLE)
+
+| Test | Checks |
+| --- | --- |
+| `lorica.contracts.oracle_boundary`, `.cxx23` | `tests/contracts_oracle_boundary.cpp` (C++17 and C++23, `enforce`): the contracts of `tests/oracle/boundary_contracts.hpp` hold for `checked_add`, `checked_multiply`, `contains_range`, `byte_view` and `input_budget` on every case, through `test` and through the overlay; a short object is refused by the precondition; twelve mutants are each refused by their condition; the oracle runs in constant evaluation |
+| `lorica.contracts.oracle_checked.cxx20`, `.cxx23` | `tests/contracts_oracle_checked.cpp` (`enforce`): the contracts of `tests/oracle/checked_contracts.hpp` hold for the checked and saturating integer functions of all eight standard widths (8-bit exhaustively), `narrow`, `saturate_cast`, `byte_reader` reads and length-prefixed fields, `copy_string` and `append_string`; a reader outside its buffer is refused by the precondition; twelve mutants (the addition one at two widths) are each refused by their condition. Without a 128-bit integer the 64-bit arithmetic sweeps print "not run" |
+
 ## Checked APIs, extended profile and unsafe API rejection
 
 | Test | Checks |
