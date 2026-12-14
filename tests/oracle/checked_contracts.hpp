@@ -32,27 +32,27 @@
 namespace lorica_oracle {
 
 namespace message {
-inline constexpr char result_given_iff_exact_fits[] =
+constexpr char result_given_iff_exact_fits[] =
     "a result is given exactly when the exact result is defined and fits the type";
-inline constexpr char result_exact[] = "a given result is the exact result";
-inline constexpr char saturated_is_clamped[] = "a saturated result is the exact result clamped to the type";
-inline constexpr char narrowed_given_iff_fits[] = "a conversion is given exactly when the value fits the target";
-inline constexpr char narrowed_same_value[] = "a given conversion has the same value";
-inline constexpr char read_inside_buffer[] = "the reader's size and start lie inside the buffer";
-inline constexpr char read_given_iff_enough[] =
+constexpr char result_exact[] = "a given result is the exact result";
+constexpr char saturated_is_clamped[] = "a saturated result is the exact result clamped to the type";
+constexpr char narrowed_given_iff_fits[] = "a conversion is given exactly when the value fits the target";
+constexpr char narrowed_same_value[] = "a given conversion has the same value";
+constexpr char read_inside_buffer[] = "the reader's size and start lie inside the buffer";
+constexpr char read_given_iff_enough[] =
     "a read is given exactly when enough bytes remain";
-inline constexpr char read_value_in_order[] =
+constexpr char read_value_in_order[] =
     "a given integer is the bytes read as base-256 digits in the requested order";
-inline constexpr char read_consumes_exactly[] =
+constexpr char read_consumes_exactly[] =
     "a read consumes exactly what it gives and a refused read consumes nothing";
-inline constexpr char field_given_iff_fits[] =
+constexpr char field_given_iff_fits[] =
     "a field is given exactly when its length is readable, not negative and covered by the rest";
-inline constexpr char field_is_in_place[] = "a given field is the bytes right after its length";
-inline constexpr char text_given_iff_fits[] =
+constexpr char field_is_in_place[] = "a given field is the bytes right after its length";
+constexpr char text_given_iff_fits[] =
     "text is given exactly when the result and its terminator fit and the source holds no terminator";
-inline constexpr char text_written_exactly[] =
+constexpr char text_written_exactly[] =
     "given text is the earlier string followed by the source and a terminator";
-inline constexpr char refused_text_empty[] = "a refused write leaves an empty string";
+constexpr char refused_text_empty[] = "a refused write leaves an empty string";
 } // namespace message
 
 // ---- Integers ----

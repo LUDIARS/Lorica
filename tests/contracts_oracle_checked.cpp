@@ -75,8 +75,10 @@ text_outcome<N> lorica_append(std::array<char, N> destination, std::string_view 
 
 constexpr auto add_forgetting_negative = []<class T>(T left, T right) -> std::optional<T> {
     // Tests only the positive overflow; MIN + -1 is wrongly accepted.
+    // The sum wraps (in the unsigned type, so the defect stays defined behaviour).
     if (right > 0 && left > (std::numeric_limits<T>::max)() - right) return std::nullopt;
-    return static_cast<T>(left + right);
+    using U = std::make_unsigned_t<T>;
+    return static_cast<T>(static_cast<U>(static_cast<U>(left) + static_cast<U>(right)));
 };
 constexpr auto subtract_refusing_zero = []<class T>(T left, T right) -> std::optional<T> {
     if (left <= right) return std::nullopt; // x - x is refused

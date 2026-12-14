@@ -31,28 +31,28 @@ inline constexpr size_t size_max = (std::numeric_limits<size_t>::max)();
 // Condition messages. A test names the condition it expects to refuse a defect
 // by the same object, so each message exists once.
 namespace message {
-inline constexpr char sum_given_iff_fits[] = "a sum is given exactly when the true sum fits size_t";
-inline constexpr char sum_exact[] = "a given sum is the true sum";
-inline constexpr char product_given_iff_fits[] =
+constexpr char sum_given_iff_fits[] = "a sum is given exactly when the true sum fits size_t";
+constexpr char sum_exact[] = "a given sum is the true sum";
+constexpr char product_given_iff_fits[] =
     "a product is given exactly when the true product fits size_t";
-inline constexpr char product_exact[] = "a given product is the true product";
-inline constexpr char range_iff_inside[] =
+constexpr char product_exact[] = "a given product is the true product";
+constexpr char range_iff_inside[] =
     "a range is contained exactly when offset + length, computed exactly, is at most capacity";
-inline constexpr char declared_within_backing[] = "the declared size does not exceed the backing object";
-inline constexpr char view_iff_allowed[] =
+constexpr char declared_within_backing[] = "the declared size does not exceed the backing object";
+constexpr char view_iff_allowed[] =
     "a view is made exactly when the size is within the maximum";
-inline constexpr char view_reads_backing[] =
+constexpr char view_reads_backing[] =
     "a view reads the backing bytes inside its size and nothing outside it";
-inline constexpr char subview_iff_inside[] =
+constexpr char subview_iff_inside[] =
     "a subview is made exactly when the range lies inside the view";
-inline constexpr char subview_reads_backing[] =
+constexpr char subview_reads_backing[] =
     "a subview reads the backing bytes from its offset and nothing past its length";
-inline constexpr char charge_accepted_iff_covered[] =
+constexpr char charge_accepted_iff_covered[] =
     "a charge is accepted exactly when every dimension is covered by what remains";
-inline constexpr char charge_subtracted_exactly[] =
+constexpr char charge_subtracted_exactly[] =
     "an accepted charge is subtracted in every dimension and a refused one changes nothing";
-inline constexpr char depth_fixed[] = "the depth limit never changes";
-inline constexpr char depth_permitted_iff_within[] =
+constexpr char depth_fixed[] = "the depth limit never changes";
+constexpr char depth_permitted_iff_within[] =
     "a depth is permitted exactly when it is at most the configured depth";
 } // namespace message
 
