@@ -22,6 +22,8 @@
     {"file": "src/contract_violation.cpp", "standard": "c++17", "includes": ["include"], "defines": ["LORICA_BUILDING_CONTRACTS"]},
     {"file": "tests/contracts_observe.cpp", "standard": "c++17", "includes": ["include"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=observe"]},
     {"file": "tests/contracts_overlay.cpp", "standard": "c++17", "includes": ["include"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=observe"]},
+    {"file": "tests/contracts_oracle_boundary.cpp", "standard": "c++17", "includes": ["include", "tests"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce"]},
+    {"file": "tests/contracts_oracle_checked.cpp", "standard": "c++20", "includes": ["include", "tests"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce"]},
     {"file": "tests/contracts_ignore.cpp", "standard": "c++17", "includes": ["include"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=ignore"]},
     {"file": "tests/contracts_termination.cpp", "standard": "c++17", "includes": ["include"], "defines": ["LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce"]},
     {"file": "tests/contracts_rejected.cpp", "standard": "c++17", "includes": ["include"]},

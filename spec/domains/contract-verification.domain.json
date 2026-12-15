@@ -1,11 +1,11 @@
 {
   "name": "contract-verification",
-  "description": "Exercise arithmetic extremes, byte-view and reader bounds, budget rejection, bounded text, the build profiles and the extended profile's program stops, unsafe API rejection, build and injection refusals, contracts and overlays under each semantic and across modules, sealed values and packs, the installed consumer and malformed artifact metadata; expose a libFuzzer callback for instrumented testing.",
+  "description": "Exercise arithmetic extremes, byte-view and reader bounds, budget rejection, bounded text, the build profiles and the extended profile's program stops, unsafe API rejection, build and injection refusals, contracts and overlays under each semantic and across modules, Lorica's own APIs under their contracts as test oracle with defective implementations that must be refused, sealed values and packs, the installed consumer and malformed artifact metadata; expose a libFuzzer callback for instrumented testing.",
   "presetRules": [],
   "templateRules": [],
   "membership": [
     {"pathPattern": "(^|/)tests/(?!memguard_refusals\\.cmake$)[^/]+\\.(cpp|py|cmake)$"},
-    {"pathPattern": "(^|/)tests/(contract_modules|profiles|sanitizers)/[^/]+$"},
+    {"pathPattern": "(^|/)tests/(contract_modules|profiles|sanitizers|oracle)/[^/]+$"},
     {"pathPattern": "^(\\.github/workflows/ci\\.yml|spec/test/verification\\.md)$"},
     {"pathPattern": "^spec/domains/contract-verification\\.domain\\.json$"}
   ],
