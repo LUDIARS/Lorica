@@ -9,7 +9,7 @@ for that threat, and belongs to the service launcher, not this library.
 
 Design: small independently usable headers and build modules, no allocator. The
 only process-wide mutable state is the violation handler of `Lorica::contracts`
-(an atomic pointer, see [contracts](contracts.md)). `checked_size`, `byte_view` and `input_budget` are C++17;
+(an atomic pointer, see [contracts](contracts.md)). `checked_size`, `byte_order`, `byte_view` and `input_budget` are C++17;
 `checked_integer`, `bounded_text` and `byte_reader` need C++20 (concepts) and use
 C++23/26 library features when present (see [checked APIs](checked-apis.md)).
 C++23 is fully supported and tested ([SPEC-LR-CXX23](#SPEC-LR-CXX23)). The
@@ -23,6 +23,7 @@ ABI/handle registry is promised in v0.1.
 | LR-RANGE-01 | offset <= capacity and length <= capacity-offset; zero tail is allowed |
 | LR-VIEW-01 | Null is allowed only for zero size; size <= configured maximum |
 | LR-VIEW-02 | Out-of-range reads/subviews fail without reading backing memory |
+| LR-VIEW-03 | An integer read at an offset returns the bytes in the stated order only when they lie inside the view, compared without forming offset + width; otherwise empty, without reading ([offset reads](byte-view-offsets.md)) |
 | LR-BUDGET-01 | All three cumulative dimensions are charged together or not at all |
 | LR-BUDGET-02 | Caller-reported depth is compared against an explicit maximum |
 | LR-INT-01 | `narrow` returns empty unless the value is representable in the target type |
@@ -31,6 +32,7 @@ ABI/handle registry is promised in v0.1.
 | LR-TEXT-01 | Copy/append write the text and a terminator inside the destination, or leave an empty string and return empty |
 | LR-TEXT-02 | `format_into` checks its format string at compile time and never writes past the destination |
 | LR-READ-01 | `byte_reader` reads only within its span; a failed read consumes nothing |
+| LR-READ-02 | `byte_reader::seek` moves only to a position in [0, size]; otherwise nothing changes |
 | LR-BUILD-01 | Unknown targets/platforms fail; imported/alias/noncompiled targets are rejected |
 | LR-BUILD-02 | External injection requires nonempty target allowlist; an unknown profile fails |
 | LR-BUILD-03 | EXTENDED requires every platform-specific protection in the profile table below, or fails configuration |
@@ -118,7 +120,7 @@ coverage, CFG tables and performance require separate verification.
 
 | Part | Minimum | Built and tested as |
 | --- | --- | --- |
-| `checked_size`, `byte_view`, `input_budget`, `Lorica::protection` (`sealed_value`, `sealed_pack`) | C++17 | C++17 and C++23 |
+| `checked_size`, `byte_order`, `byte_view`, `input_budget`, `Lorica::protection` (`sealed_value`, `sealed_pack`) | C++17 | C++17 and C++23 |
 | `Lorica::contracts` (`contracts.hpp`, `contract_overlay.hpp`) | C++17 | C++17, C++20 (observe, overlay) and C++23 |
 | `checked_integer`, `bounded_text`, `byte_reader` | C++20 | C++20 and C++23 |
 | `unsafe_api.hpp` through `lorica_deprecate_unsafe_apis` | C++ (any) | the probes as C++20 and C++23 |

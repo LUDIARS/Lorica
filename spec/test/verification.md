@@ -24,6 +24,18 @@ maximum over an exact-size constant array proves at compile time that `at` does
 not read past the view; a partial charge is checked in every dimension; the budget
 must not be copyable. Tests use explicit abort checks so Release cannot disable
 assertions.
+Offset reads ([SPEC-LR-VIEW-READ](../feature/byte-view-offsets.md)): the same
+exact-size array proves at compile time that an integer read past the view reads
+nothing; `data()` of whole, sub- and null views; the types that must not take
+part (bool, character, signed, cv-qualified, floating-point, `std::byte`); every
+width in both orders, unaligned and run-time orders, the exact end, offsets near
+SIZE_MAX and bytes just past a subview, evaluated both as a constant expression and
+at run time (over bytes passed through a volatile array, so the reads are not
+folded; byte_view indexes a raw pointer, so contains_range is the only guard there
+and no hardened per-byte check applies). `lorica.checked.cxx20`/`.cxx23` add `byte_reader::seek` and compare
+`byte_view`'s reads with `byte_reader`'s at every offset, width and order (the
+C++23 `std::byteswap` path included). The fuzz callback checks 4-byte reads in both
+orders against the raw input.
 Fuzzing supplements these cases; it cannot prove absence of vulnerabilities.
 
 ## Language standards (SPEC-LR-CXX23)

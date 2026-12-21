@@ -13,7 +13,7 @@ Under C++23, `byte_reader` uses `std::byteswap` with the same results.
 `format_into` exists only where the library defines `__cpp_lib_format`
 (libstdc++ 13, libc++ 19, the MSVC STL); libc++ 18 ships `<format>` without it. Each header
 stops compilation with an `#error` under an older standard instead of compiling
-differently. The C++17 headers (`checked_size`, `byte_view`, `input_budget`) do not
+differently. The C++17 headers (`checked_size`, `byte_order`, `byte_view`, `input_budget`) do not
 include these. In a translation unit that includes `checked_integer.hpp`,
 `checked_add`/`checked_multiply` accept only two operands of one type, so
 `checked_add(n, 1)` must be written `checked_add(n, std::size_t{1})`. A unit that
@@ -96,12 +96,18 @@ so clear a field yourself before writing it out whole.
 arithmetic plus `memcpy`/`reinterpret_cast`.
 
 - `take(n)` gives the next `n` bytes as a view; `skip(n)` passes over them.
+- `seek(position)` moves to an absolute position, forward or back, for formats
+  that jump to stored offsets; the end is a position, and past it nothing moves
+  ([offset reads](byte-view-offsets.md)). Random access without a cursor is
+  `byte_view::read<T>(offset, order)` (C++17).
 - `read<T, std::endian::big|little>()`, `read_big_endian<T>()`,
   `read_little_endian<T>()` assemble an integer byte by byte, independent of the
   host's byte order and of alignment. With `__cpp_lib_byteswap` (C++23) on a big-
   or little-endian host the bytes are copied as one value and swapped with
   `std::byteswap` when the order differs; otherwise they are shifted in one by
-  one. Both give the same value, and the length is checked first either way.
+  one. Both give the same value, and the length is checked first either way. The
+  byte-by-byte path is the one `byte_view`'s offset reads use
+  (`lorica::detail::assemble_unsigned` in `<lorica/byte_order.hpp>`).
 - `read_prefixed<Length, Order>()` reads a length and then that many bytes. A
   negative length, one that does not fit `size_t` and one past the end fail.
 

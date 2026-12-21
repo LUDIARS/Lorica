@@ -56,6 +56,23 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     const auto made = lorica::byte_view::make(bytes, shown, size + (b & 1));
     if (!made || made->size() != shown || made->at(shown) || made->at(a | shown)) std::abort();
     const lorica::byte_view view = *made;
+    if (view.data() != bytes) std::abort();
+    // Offset reads (SPEC-LR-VIEW-READ): present exactly when the four bytes lie
+    // inside the view, and then the raw input bytes assembled in the stated order.
+    for (const std::size_t offset : {a, a % (shown + 2), c}) {
+        const auto big = view.read_big_endian<std::uint32_t>(offset);
+        const auto little = view.read_little_endian<std::uint32_t>(offset);
+        const bool inside = static_cast<wide>(offset) + 4 <= shown;
+        if (big.has_value() != inside || little.has_value() != inside) std::abort();
+        if (!inside) continue;
+        std::uint32_t big_oracle = 0;
+        std::uint32_t little_oracle = 0;
+        for (std::size_t index = 0; index < 4; ++index) {
+            big_oracle = (big_oracle << 8) | data[offset + index];
+            little_oracle |= static_cast<std::uint32_t>(data[offset + index]) << (8 * index);
+        }
+        if (*big != big_oracle || *little != little_oracle) std::abort();
+    }
     for (const std::size_t offset : {a, a % (shown + 2)}) {
         for (const std::size_t length : {b, b % (shown + 2)}) {
             const auto sub = view.subview(offset, length);

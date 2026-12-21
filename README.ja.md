@@ -9,8 +9,8 @@ Lorica は「鎧」を意味します。各部品は防御の層を足すもの�
 
 | 部品 | 契約 |
 | --- | --- |
-| `Lorica::boundary` | 検査付きサイズ演算、範囲付きバイトビュー、リクエスト単位の累積予算 |
-| `Lorica::boundary` (C++20 ヘッダ) | 任意の整数型の検査付き演算、範囲付き文字列コピー/追記/整形、バイト順に依存しないバイト読み取り ([検査付き API](spec/feature/checked-apis.md)) |
+| `Lorica::boundary` | 検査付きサイズ演算、範囲付きバイトビュー (オフセット指定のエンディアン付き整数読み出しを含む。[オフセット読み出し](spec/feature/byte-view-offsets.md))、リクエスト単位の累積予算 |
+| `Lorica::boundary` (C++20 ヘッダ) | 任意の整数型の検査付き演算、範囲付き文字列コピー/追記/整形、バイト順に依存しないバイト読み取りと位置を移せるカーソル ([検査付き API](spec/feature/checked-apis.md)) |
 | `Lorica::protection` | OS の専用読み取り専用領域: 1 マッピングに不変の算術型/列挙型の値 1 つ (`sealed_value`)、または多数の値・構造体・表を 1 つの封印マッピングに (`sealed_pack`) |
 | `Lorica::contracts` | C++26 契約のエミュレーション (`LORICA_PRE` / `LORICA_POST` / `LORICA_CONTRACT_ASSERT`)、4 つの評価セマンティクス、差し替え可能な違反ハンドラ |
 | `lorica_harden_target` | ターゲット単位のベースライン堅牢化。任意で厳格な `EXTENDED` プロファイルと、configure 時の対応可否の問い合わせ |
@@ -103,7 +103,7 @@ CET 互換リンクを必須にします。[プロファイル表](spec/feature/
 
 | 標準 | 状態 |
 | --- | --- |
-| C++17 | `checked_size`、`byte_view`、`input_budget`、`Lorica::protection`、`Lorica::contracts` の最小要件 |
+| C++17 | `checked_size`、`byte_order`、`byte_view`、`input_budget`、`Lorica::protection`、`Lorica::contracts` の最小要件 |
 | C++20 | `checked_integer`、`bounded_text`、`byte_reader` の最小要件 |
 | C++23 | 正式対応。すべての C++ 部品のテストを C++23 でも実行する |
 
@@ -120,7 +120,8 @@ Linux の GCC 11 以上/Clang 17 以上は CMake の `-std=c++23` を使いま�
 
 `byte_view` は所有しません。呼び出し側は、生存中の連続オブジェクトの実際のサイズを渡し、並行して
 変更されないよう保持しなければなりません。添字はその申告サイズに対して検査され、ポインタが有効かは
-検査しません。解放後使用、二重解放、無効なポインタ、型の取り違え、生ポインタ経由の迂回は検出しません。
+検査しません。解放後使用、二重解放、無効なポインタ、型の取り違え、生ポインタ経由の迂回は検出しません
+(ポインタと長さを取る API へ渡すために `data()` が返すポインタ経由も同じです)。
 メモリの確保・解放は行いません。予算はリクエストごとのもので、スレッドセーフではありません。
 課金は処理より先に行い、展開後の出力と入れ子の確保も含め、リクエストを通じて同じ予算を使う必要が
 あります。深さは正直に申告されなければなりません。

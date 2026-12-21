@@ -40,9 +40,11 @@ LORICA_CYCLOMATIC = {
     ("include/lorica/byte_reader.hpp", "lorica::byte_reader::read"): 2,      # if
     ("include/lorica/byte_reader.hpp", "lorica::byte_reader::assemble"): 3,  # if constexpr, ||
     ("include/lorica/byte_reader.hpp", "lorica::byte_reader::swapped"): 3,   # for, ?:
-    ("include/lorica/byte_reader.hpp", "lorica::byte_reader::shifted"): 4,   # for, ?:, ?:
+    ("include/lorica/byte_reader.hpp", "lorica::byte_reader::shifted"): 2,   # ?:
+    ("include/lorica/byte_order.hpp", "lorica::detail::assemble_unsigned"): 4,  # for, ?:, ?:
     ("include/lorica/byte_view.hpp", "lorica::byte_view::make"): 4,          # if, ||, &&
     ("include/lorica/byte_view.hpp", "lorica::byte_view::subview"): 3,       # if, ?:
+    ("include/lorica/byte_view.hpp", "lorica::byte_view::read"): 2,          # if
     ("include/lorica/checked_integer.hpp", "lorica::checked_add"): 7,        # if, if, &&, ||, &&, else if
     ("include/lorica/checked_integer.hpp", "lorica::checked_multiply"): 11,
     ("include/lorica/checked_integer.hpp", "lorica::checked_divide"): 5,     # if, if, if, &&

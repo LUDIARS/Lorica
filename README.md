@@ -9,8 +9,8 @@ Components (C++17 unless noted, all also tested as C++23; CMake 3.24+):
 
 | Component | Contract |
 | --- | --- |
-| `Lorica::boundary` | Checked size arithmetic, bounded byte views, cumulative request budgets |
-| `Lorica::boundary` (C++20 headers) | Checked integers of any type, bounded string copy/append/format, endian-safe byte reading ([checked APIs](spec/feature/checked-apis.md)) |
+| `Lorica::boundary` | Checked size arithmetic, bounded byte views with endian-aware integer reads at offsets ([offset reads](spec/feature/byte-view-offsets.md)), cumulative request budgets |
+| `Lorica::boundary` (C++20 headers) | Checked integers of any type, bounded string copy/append/format, endian-safe byte reading with a seekable cursor ([checked APIs](spec/feature/checked-apis.md)) |
 | `Lorica::protection` | Dedicated OS read-only storage: one immutable arithmetic/enum value per mapping (`sealed_value`), or many values, structures and tables in one sealed mapping (`sealed_pack`) |
 | `Lorica::contracts` | C++26 contract emulation (`LORICA_PRE` / `LORICA_POST` / `LORICA_CONTRACT_ASSERT`), four evaluation semantics, replaceable violation handler |
 | `lorica_harden_target` | Target-local baseline hardening, with an optional strict `EXTENDED` profile and a configure-time capability query |
@@ -108,7 +108,7 @@ STL hardening and CET-compatible linking. See the
 
 | Standard | Status |
 | --- | --- |
-| C++17 | Minimum for `checked_size`, `byte_view`, `input_budget`, `Lorica::protection` and `Lorica::contracts` |
+| C++17 | Minimum for `checked_size`, `byte_order`, `byte_view`, `input_budget`, `Lorica::protection` and `Lorica::contracts` |
 | C++20 | Minimum for `checked_integer`, `bounded_text` and `byte_reader` |
 | C++23 | Fully supported: the tests of every C++ part also run as C++23 |
 
@@ -127,7 +127,8 @@ C++23 tests run under `/std:c++latest` and `lorica.standard.cxx23` reports
 `byte_view` is non-owning. A caller must supply the actual size of a live contiguous
 object and retain it without concurrent mutation. It checks indices against that
 declared size, not whether the pointer is valid. It does not detect use-after-free,
-double-free, invalid pointers, type confusion, or bypasses through raw pointers.
+double-free, invalid pointers, type confusion, or bypasses through raw pointers,
+including the one `data()` returns for pointer-and-length interfaces.
 It allocates/frees no memory. Budgets are request-local and are not thread-safe.
 Charges must precede work, include decompressed output and nested allocations,
 and use the same budget throughout the request. Depth must be supplied truthfully.

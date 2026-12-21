@@ -253,6 +253,54 @@ constexpr bool reader_wide() {
 }
 static_assert(reader_wide());
 
+// SPEC-LR-VIEW-READ: seek moves to an absolute position, back or forward; the end is
+// a position, and past it nothing moves.
+// @implements SPEC-LR-VERIFY
+constexpr bool reader_seek() {
+    bool ok = true;
+    lorica::byte_reader in{std::span<const std::byte>(packet)};
+    ok = ok && in.skip(5) && in.seek(1) && in.offset() == 1 && in.remaining() == packet.size() - 1;
+    ok = ok && in.read_big_endian<std::uint16_t>().value() == 0x3434 && in.offset() == 3;
+    ok = ok && in.seek(packet.size()) && in.remaining() == 0 && !in.read_big_endian<std::uint8_t>();
+    ok = ok && !in.seek(packet.size() + 1) && in.offset() == packet.size();
+    ok = ok && !in.seek(limits<std::size_t>::max()) && in.offset() == packet.size();
+    ok = ok && in.seek(0) && in.read_little_endian<std::uint16_t>().value() == 0x3412;
+    // A prefixed field read after a seek, then a jump back to it.
+    ok = ok && in.seek(5);
+    const auto field = in.read_prefixed<std::uint16_t, std::endian::big>();
+    ok = ok && field && field->size() == 2 && (*field)[0] == std::byte{'h'} && in.offset() == 9;
+    ok = ok && in.seek(7) && in.take(2).has_value() && in.offset() == 9;
+    lorica::byte_reader nothing;
+    ok = ok && nothing.seek(0) && !nothing.seek(1) && nothing.offset() == 0;
+    return ok;
+}
+static_assert(reader_seek());
+
+// byte_view's offset reads and byte_reader agree at every offset, width and order,
+// including C++23's std::byteswap path of the reader.
+// @implements SPEC-LR-VERIFY
+template<class T>
+constexpr bool view_matches_reader(std::span<const std::byte> bytes) {
+    const auto view = lorica::byte_view::make(bytes.data(), bytes.size(), bytes.size());
+    if (!view) return false;
+    for (std::size_t offset = 0; offset <= bytes.size(); ++offset) {
+        lorica::byte_reader big{bytes};
+        lorica::byte_reader little{bytes};
+        if (!big.seek(offset) || !little.seek(offset)) return false;
+        if (view->read_big_endian<T>(offset) != big.read_big_endian<T>()) return false;
+        if (view->read_little_endian<T>(offset) != little.read_little_endian<T>()) return false;
+        if (view->read<T>(offset, lorica::byte_order::big_endian) != view->read_big_endian<T>(offset)) return false;
+    }
+    return true;
+}
+constexpr bool views_match_readers() {
+    const auto bytes = std::span<const std::byte>(wide_bytes);
+    return view_matches_reader<std::uint8_t>(bytes) && view_matches_reader<std::uint16_t>(bytes) &&
+           view_matches_reader<std::uint32_t>(bytes) && view_matches_reader<std::uint64_t>(bytes) &&
+           view_matches_reader<std::uint64_t>(std::span<const std::byte>(packet));
+}
+static_assert(views_match_readers());
+
 // Every pair of 8-bit operands against the exact result computed in a wider type.
 // @implements SPEC-LR-VERIFY
 template<class T>
@@ -292,7 +340,7 @@ int main([[maybe_unused]] int argc, char**) {
 #endif
     // Every constant check also runs at run time, with the extended profile's
     // hardened standard library and zero-initialized automatic variables.
-    require(integers() && text() && reader() && reader_wide());
+    require(integers() && text() && reader() && reader_wide() && reader_seek() && views_match_readers());
     require(exhaustive<std::int8_t>() && exhaustive<std::uint8_t>());
 
     std::vector<char> heap(8, 'x');

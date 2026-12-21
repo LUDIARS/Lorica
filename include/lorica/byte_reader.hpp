@@ -4,10 +4,10 @@
 #error "lorica/byte_reader.hpp requires C++20 or newer"
 #endif
 
+#include <lorica/byte_order.hpp>
 #include <lorica/checked_integer.hpp>
 #include <array>
 #include <bit>
-#include <climits>
 #include <concepts>
 #include <cstddef>
 #include <optional>
@@ -47,6 +47,16 @@ public:
     }
 
     [[nodiscard]] constexpr bool skip(std::size_t count) noexcept { return take(count).has_value(); }
+
+    // Moves the cursor to position, counted from the start of the span, forward or
+    // back, for formats that jump to stored offsets (TIFF IFDs, HEIC item extents).
+    // The end itself is a valid position; past it, nothing moves.
+    // @implements SPEC-LR-VIEW-READ
+    [[nodiscard]] constexpr bool seek(std::size_t position) noexcept {
+        if (position > bytes_.size()) return false;
+        offset_ = position;
+        return true;
+    }
 
     // An integer stored in order (std::endian::big or std::endian::little).
     template<checked_integral T, std::endian Order>
@@ -108,15 +118,12 @@ private:
     }
 #endif
 
+    // The same assembly as byte_view's offset reads; indexing the span keeps the
+    // standard library's hardened bounds check on each byte.
     template<class U, std::endian Order>
     [[nodiscard]] static constexpr U shifted(std::span<const std::byte> part) noexcept {
-        U value = 0;
-        for (std::size_t index = 0; index < sizeof(U); ++index) {
-            const std::size_t source = Order == std::endian::big ? index : sizeof(U) - 1 - index;
-            value = static_cast<U>((sizeof(U) > 1 ? static_cast<U>(value << CHAR_BIT) : U{0}) |
-                                   static_cast<U>(part[source]));
-        }
-        return value;
+        constexpr byte_order order = Order == std::endian::big ? byte_order::big_endian : byte_order::little_endian;
+        return detail::assemble_unsigned<U>(part, 0, order);
     }
 
     std::span<const std::byte> bytes_{};
