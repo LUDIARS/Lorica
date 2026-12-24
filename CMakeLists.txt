@@ -170,7 +170,8 @@ if(LORICA_BUILD_TESTS)
     set_tests_properties(lorica.build_refusals.harness_control PROPERTIES
         PASS_REGULAR_EXPRESSION "accepted was accepted")
     foreach(standard 20 23)
-        add_executable(lorica_checked_tests_cxx${standard} tests/checked.cpp)
+        add_executable(lorica_checked_tests_cxx${standard}
+            tests/checked.cpp tests/lorica/test_lorica_concepts.cpp)
         target_link_libraries(lorica_checked_tests_cxx${standard} PRIVATE Lorica::boundary)
         target_compile_features(lorica_checked_tests_cxx${standard} PRIVATE cxx_std_${standard})
         if(lorica_extended)

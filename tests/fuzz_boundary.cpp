@@ -50,7 +50,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     if (budget.permits_depth(a) != (a <= 4)) std::abort();
 
     // View: the declared size, not the maximum and not the backing buffer, bounds it.
-    const auto* bytes = reinterpret_cast<const std::byte*>(data);
+    const auto* bytes = reinterpret_cast<const std::byte*>(data); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast): libFuzzer hands over uint8_t; byte_view takes std::byte (§C2.5)
     if (lorica::byte_view::make(bytes, size, size - 1)) std::abort();
     if (lorica::byte_view::make(nullptr, size, size) || !lorica::byte_view::make(nullptr, 0, size)) std::abort();
     const std::size_t shown = size - (c % 8);                       // size >= 24, so shown >= 17

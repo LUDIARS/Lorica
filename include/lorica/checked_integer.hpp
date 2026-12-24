@@ -5,26 +5,13 @@
 #error "lorica/checked_integer.hpp requires C++20 or newer"
 #endif
 
-#include <concepts>
+#include <lorica/concepts.h>
 #include <limits>
 #include <optional>
 #include <type_traits>
 #include <utility>
 
 namespace lorica {
-// Integer types whose arithmetic is meaningful: bool and the character types are
-// excluded because arithmetic on them is almost always a defect (std::in_range and
-// the std::cmp_* functions reject them for the same reason).
-// @implements SPEC-LR-INTEGER
-template<class T>
-concept checked_integral = std::integral<T> &&
-    !std::same_as<std::remove_cv_t<T>, bool> &&
-    !std::same_as<std::remove_cv_t<T>, char> &&
-    !std::same_as<std::remove_cv_t<T>, wchar_t> &&
-    !std::same_as<std::remove_cv_t<T>, char8_t> &&
-    !std::same_as<std::remove_cv_t<T>, char16_t> &&
-    !std::same_as<std::remove_cv_t<T>, char32_t>;
-
 // Value-preserving conversion: empty when value is not representable in To. The
 // source type is deduced only (int&...), so narrow<unsigned, unsigned>(-1) does
 // not compile.
@@ -35,16 +22,13 @@ template<checked_integral To, int&..., checked_integral From>
     return static_cast<To>(value);
 }
 
-// Two operands of one checked_integral type, given only by deduction. Explicit
-// template arguments are refused by the leading int&... pack (an explicit
+// The binary functions take two operands of one checked_integral type
+// (same_checked_integral), given only by deduction. Explicit template arguments
+// are refused by the leading int&... pack (an explicit
 // checked_add<std::size_t, std::size_t>(size, -1) would otherwise convert -1
-// silently), and
-// every other pair of types reaches a deleted overload, which an exact match
-// makes better than any converting overload in scope, such as the size_t ones of
-// <lorica/checked_size.hpp>. Convert with narrow first.
-template<class L, class R>
-concept same_checked_integral = checked_integral<L> && std::same_as<L, R>;
-
+// silently), and every other pair of types reaches a deleted overload,
+// which an exact match makes better than any converting overload in scope, such
+// as the size_t ones of <lorica/checked_size.hpp>. Convert with narrow first.
 #define LORICA_REJECT_MIXED(name) \
     template<int&..., class L, class R> \
         requires(!same_checked_integral<L, R>) \

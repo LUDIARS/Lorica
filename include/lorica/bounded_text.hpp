@@ -5,8 +5,8 @@
 #error "lorica/bounded_text.hpp requires C++20 or newer"
 #endif
 
+#include <lorica/concepts.h>
 #include <algorithm>
-#include <concepts>
 #include <cstddef>
 #include <optional>
 #include <ranges>
@@ -23,26 +23,6 @@
 #endif
 
 namespace lorica {
-// Character types that form C strings.
-// @implements SPEC-LR-TEXT
-template<class T>
-concept text_character = std::same_as<T, char> || std::same_as<T, wchar_t> ||
-    std::same_as<T, char8_t> || std::same_as<T, char16_t> || std::same_as<T, char32_t>;
-
-// A contiguous, sized buffer of writable characters that outlives the call: an
-// lvalue array or container, or a view such as std::span. A temporary container
-// would discard the result, so it is rejected at compile time. The size is the
-// capacity and is never changed: a std::string destination keeps its size.
-// @implements SPEC-LR-TEXT
-template<class R>
-concept writable_text = std::ranges::contiguous_range<R> && std::ranges::sized_range<R> &&
-    std::ranges::borrowed_range<R> &&
-    !std::is_const_v<std::remove_reference_t<std::ranges::range_reference_t<R>>> &&
-    text_character<std::ranges::range_value_t<R>>;
-
-template<class R>
-using text_character_t = std::ranges::range_value_t<R>;
-
 namespace detail {
 // The text a source stands for: a character array is read up to its first
 // terminator, which must lie inside the array (a fixed field without one is not a
@@ -73,16 +53,6 @@ constexpr std::size_t put_text(std::span<C> out, std::size_t at, std::basic_stri
     return at + text.size();
 }
 } // namespace detail
-
-// What copy_string and append_string read from: an array of the destination's
-// character type, or anything else convertible to a string view of it. An array
-// of unknown bound has no extent to search, so it does not compile.
-// @implements SPEC-LR-TEXT
-template<class S, class C>
-concept text_source =
-    (std::is_bounded_array_v<S> && std::same_as<std::remove_cv_t<std::remove_extent_t<S>>, C>) ||
-    (!std::is_array_v<S> && !std::is_null_pointer_v<S> &&
-     std::convertible_to<const S&, std::basic_string_view<C>>);
 
 // Replacement for strcpy/wcscpy/strncpy: copies source and a terminator into
 // destination and returns the length copied. A source that does not fit, a

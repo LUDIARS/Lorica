@@ -1,4 +1,4 @@
-# Detachable heap monitoring (v1)
+# Detachable heap monitoring (v1) {#SPEC-LR-MEMGUARD}
 
 `Lorica::memguard` is an opt-in C11 shared library for dynamically linked Linux
 ELF executables built with GCC or Clang and glibc. It watches the process's

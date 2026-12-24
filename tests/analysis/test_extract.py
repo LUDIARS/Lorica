@@ -212,6 +212,7 @@ SELF_EXPECTED = {
         "lorica::saturating_subtract", "lorica::saturating_multiply", "lorica::saturate_cast"],
     "include/lorica/checked_size.hpp": [
         "lorica::checked_add", "lorica::checked_multiply", "lorica::contains_range"],
+    "include/lorica/concepts.h": [],
     "include/lorica/contract_overlay.hpp": [
         "lorica::contracts::test_result::operator bool", "lorica::contracts::detail::call",
         "lorica::contracts::detail::first_failed", "lorica::contracts::contract",
