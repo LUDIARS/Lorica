@@ -4,6 +4,7 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [{"pathPattern": "(^|/)include/lorica/(checked_size|input_budget|byte_order|byte_view|checked_integer|bounded_text|byte_reader)\\.hpp$"},
+                 {"pathPattern": "(^|/)include/lorica/concepts\\.h$"},
                  {"pathPattern": "^spec/(domains/boundary-validation\\.domain\\.json|feature/(checked-apis|byte-view-offsets)\\.md)$"}],
   "specRefs": ["spec/feature/security-contracts.md", "spec/feature/checked-apis.md", "spec/feature/byte-view-offsets.md"],
   "rationale": "The reusable input-validation contract is Lorica's runtime responsibility; no allocation, I/O or process control belongs here."

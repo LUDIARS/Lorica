@@ -9,6 +9,8 @@ They are the replacements `lorica_deprecate_unsafe_apis` points to
 
 Language: C++20 is the minimum (concepts, `std::in_range`, `std::span`, ranges);
 C++23 is fully supported and tested ([SPEC-LR-CXX23](security-contracts.md#SPEC-LR-CXX23)).
+Their concepts are defined in `<lorica/concepts.h>`, which they include; no
+consumer has to include it.
 Under C++23, `byte_reader` uses `std::byteswap` with the same results.
 `format_into` exists only where the library defines `__cpp_lib_format`
 (libstdc++ 13, libc++ 19, the MSVC STL); libc++ 18 ships `<format>` without it. Each header

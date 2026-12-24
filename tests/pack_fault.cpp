@@ -50,6 +50,7 @@ int main(int argc, char** argv) {
     // Integer arithmetic and volatile accesses keep the compiler from reasoning
     // about the deliberate writes.
     const auto byte_at = [base](std::size_t offset) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): address arithmetic on the OS mapping under test (§C2.5)
         return reinterpret_cast<volatile unsigned char*>(reinterpret_cast<std::uintptr_t>(base) + offset);
     };
     // The address must really be the pack's, or the faults below would prove nothing.
