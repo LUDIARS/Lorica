@@ -1,3 +1,5 @@
+// Domain: memory-guard
+// @implements SPEC-LR-VERIFY
 #ifdef __linux__
 #include "internal.h"
 

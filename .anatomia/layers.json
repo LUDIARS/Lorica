@@ -2,7 +2,9 @@
   "mergeCouplingThreshold": 1,
   "layers": [
     {"glob": "include/lorica/**", "layer": "domain"},
-    {"glob": "src/**", "layer": "infrastructure"},
+    {"glob": "src/contract_violation.cpp", "layer": "domain"},
+    {"glob": "src/memguard/**", "layer": "infrastructure"},
+    {"glob": "src/sealed_region_*.cpp", "layer": "infrastructure"},
     {"glob": "cmake/**", "layer": "infrastructure"},
     {"glob": "tools/**", "layer": "infrastructure"},
     {"glob": "tests/**", "layer": "verification"},
