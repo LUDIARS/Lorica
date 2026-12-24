@@ -162,6 +162,75 @@ Limits of the overlay:
   generic condition with a declared return type is compiled first under a
   checking semantic or by `test`.
 
+## Lorica's own APIs under contract, as their test oracle {#SPEC-LR-CONTRACT-ORACLE}
+
+Human instruction (2026-12-13): build contract implementations around Lorica and
+write tests that use them.
+
+`tests/oracle/` states the contracts of Lorica's boundary and checked APIs once, as
+overlays (SPEC-LR-CONTRACT-OVERLAY), and the tests use them as the oracle
+(LR-OVERLAY-06). They are test code, not a public header: a product states its own
+contracts at its own call sites.
+
+| Header | Covers |
+| --- | --- |
+| `tests/oracle/boundary_contracts.hpp` (C++17) | `checked_add`, `checked_multiply`, `contains_range`, `byte_view::make`/`subview`, `input_budget::consume`/`permits_depth` |
+| `tests/oracle/checked_contracts.hpp` (C++20) | `checked_*` and `saturating_*` for any operand type, `narrow`, `saturate_cast`, `byte_reader::read`/`read_prefixed`, `copy_string`, `append_string` |
+| `tests/oracle/oracle_harness.hpp` | `holds`, `catches`, `refuses` over a list of argument tuples |
+
+Rules the contracts follow:
+
+- Rejecting bad input is behaviour of these functions, so it is stated as a
+  postcondition ("a result is given exactly when ..."), never as a precondition.
+  A precondition states only what the caller owes and the function cannot see:
+  that a declared size does not exceed the object behind the pointer, or that a
+  reader's start lies inside its buffer.
+- Each condition is stated independently of the implementation, so a defect is not
+  repeated in its oracle: overflow by wrap-around of unsigned arithmetic or by the
+  exact result in a wider type (a 128-bit integer for 64-bit operands), integers
+  read from bytes as base-256 digits, views, fields and text compared element by
+  element with the object they come from, and budgets with their starting limits.
+- A stateful API is put under contract through a small pure function of the
+  test (two charges against a fresh budget, one read from a reader moved to a
+  start), so the postcondition sees the state before and after.
+- Every condition message exists once (`namespace message`); a test names the
+  condition it expects by that object.
+
+| ID | Guaranteed by the tests |
+| --- | --- |
+| LR-ORACLE-01 | Lorica's implementation satisfies every condition for every case (`test` reports `satisfied`), and every case is also called through the overlay under `enforce`, where a violation aborts |
+| LR-ORACLE-02 | The same contract laid over a deliberately defective implementation of the same interface (a mutant) refuses it, by the condition that states the defect, for at least one case |
+| LR-ORACLE-03 | A call that breaks a precondition is refused as `precondition_failed` and the implementation is not called |
+| LR-ORACLE-04 | Selected cases, on the real implementation and on a mutant, are checked in constant evaluation (LR-OVERLAY-07) |
+
+Cases: every pair of 8-bit operands; boundary values (extremes, around zero, half
+width and half range) of 16-, 32- and 64-bit and `size_t` operands, in pairs and,
+for `contains_range`, triples; every size and start of a 10-byte reader buffer;
+every declared size of an 8-byte view with maxima, offsets and lengths around its
+ends; three budgets with every pair of charges drawn from six amounts per
+dimension; text destinations of 1 and 6 characters with and without a terminator
+and sources that fit, do not fit or hold a terminator.
+
+Mutants and the condition that must refuse each: an addition without an overflow
+test, saturating where it must be empty, refusing a sum equal to `SIZE_MAX`, and
+testing only positive overflow; a multiplication testing "the product got
+smaller"; a range end that wraps around and one refusing an empty range at the
+end; a subtraction refusing a zero result; a division without the `MIN / -1`
+test; a saturating multiplication that always clamps upward; `narrow` forgetting
+negative values and `saturate_cast` clamping upward only; a view ignoring its
+maximum and a subview not moved to its offset; a budget subtracting the
+dimensions that fit from a refused charge, refusing the exact rest, or lowering
+its depth, and an exclusive depth limit; a read in the other byte order, one
+draining the buffer on failure, and a field keeping its length on failure; a
+truncating copy (strlcpy-like), a refused copy that keeps the old text, and an
+append that overwrites.
+
+Limits: the contracts are checked on the listed cases only; they do not prove the
+functions correct for other inputs (the fuzzer and `tests/checked.cpp`
+supplement them). Where the compiler has no 128-bit integer, the 64-bit
+arithmetic sweeps print "not run" and do not count as passed. `format_into` is not
+under contract here.
+
 ## Limits (differences from native contracts)
 
 - Statement macros, not declaration syntax: preconditions are not visible to callers
@@ -242,3 +311,8 @@ cmake -S tests/contract_modules -B modules -DCMAKE_PREFIX_PATH=<absolute-prefix>
 cmake --build modules --config Release
 ctest --test-dir modules -C Release -V
 ```
+
+`lorica.contracts.oracle_boundary` (C++17, and `.cxx23`) and
+`lorica.contracts.oracle_checked.cxx20` / `.cxx23` (SPEC-LR-CONTRACT-ORACLE) build
+`tests/contracts_oracle_boundary.cpp` and `tests/contracts_oracle_checked.cpp`
+with `enforce` and must print "every contract held and every defect was caught".
