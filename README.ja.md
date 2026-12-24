@@ -129,9 +129,11 @@ Linux の GCC 11 以上/Clang 17 以上は CMake の `-std=c++23` を使いま�
 より広い型の値は検出されません。`checked_integer.hpp` の `narrow` か、`-Wconversion -Wsign-conversion`
 を使ってください。タイムアウト、並行数の制限、認証は引き続きサービス側の責務です。
 
-堅牢化は Windows の MSVC 互換ツールチェーンと Linux の GCC/Clang に対応します。契約ランタイムは
-堅牢化されてビルドされるため、それ以外の環境ではヘッダだけの部品を使うよう
-`-DLORICA_BUILD_CONTRACTS=OFF` (と `LORICA_BUILD_PROTECTION=OFF`) で configure してください。
+堅牢化は Windows の MSVC 互換ツールチェーンと Linux の GCC/Clang に対応します。それ以外の環境
+(Apple のプラットフォーム、Android) では `-DLORICA_BUILD_PROTECTION=OFF` で configure してください。
+ヘッダだけの部品と `Lorica::contracts` はそこでもビルドできます。契約ランタイムは Lorica の堅牢化ではなく
+ツールチェーンの既定でビルドされ (configure がその旨を表示します)、`lorica_harden_target` は拒否されます。
+`-DLORICA_BUILD_PORTABLE_TESTS=ON` で、堅牢化を必要としない契約テストをビルドできます。
 ビルド済みの依存物は保護せず、すべてのオブジェクトに計装があることも証明せず、侵害されたプロセスを
 信頼できるものにもしません。後から矛盾するビルドフラグを与えると保護が弱まることがあるため、実際の
 コマンドと成果物を確認してください。汎用のメモリバリア、セキュアアロケータ、暗号、認証はここでは

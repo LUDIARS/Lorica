@@ -164,3 +164,55 @@ jobs:
         run: cmake --build build --config Release
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+  # Outside the hardening support (LR-CONTRACT-12): the contracts runtime and the
+  # contract tests that need no Lorica hardening. macOS runs them; Android and iOS
+  # are cross builds, so nothing is run there. iOS is built in the macOS job.
+  macos:
+    name: macos and ios (apple clang, contracts)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DLORICA_BUILD_PROTECTION=OFF -DLORICA_BUILD_PORTABLE_TESTS=ON
+          "-DCMAKE_INSTALL_PREFIX=$RUNNER_TEMP/lorica"
+      - name: Build
+        run: cmake --build build -j 4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Test against the installed package
+        run: |
+          cmake --install build
+          cmake -S tests/portable -B consumer -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$RUNNER_TEMP/lorica"
+          cmake --build consumer -j 4
+          ctest --test-dir consumer --output-on-failure --no-tests=error
+      # A cross build on the same runner: nothing from it is run.
+      - name: Configure for iOS (arm64)
+        run: >
+          cmake -S . -B build-ios -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          -DLORICA_BUILD_PROTECTION=OFF
+      - name: Build the runtime for iOS
+        run: cmake --build build-ios -j 4 --target lorica_contracts
+
+  android:
+    name: android (ndk clang, arm64-v8a, contracts build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake"
+          -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24
+          -DLORICA_BUILD_PROTECTION=OFF -DLORICA_BUILD_PORTABLE_TESTS=ON
+      - name: Build
+        run: cmake --build build -j 4
