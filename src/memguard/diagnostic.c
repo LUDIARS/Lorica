@@ -21,7 +21,12 @@ _Noreturn void mg_stop(const char *reason, const void *pointer)
     for (size_t n = sizeof(address) * 2; n != 0; --n)
         *out++ = hex[(address >> ((n - 1) * 4)) & 15u];
     *out++ = '\n';
-    (void)write(STDERR_FILENO, line, (size_t)(out - line));
+    for (const char *next = line; next != out;) {
+        const ssize_t written = write(STDERR_FILENO, next, (size_t)(out - next));
+        if (written <= 0)
+            break; /* Nothing more can be reported; the process still stops. */
+        next += written;
+    }
     _exit(134);
 }
 #else
