@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <lorica/byte_view.hpp>
 #include <lorica/input_budget.hpp>
 #include <array>

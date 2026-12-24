@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // Each LORICA_TEST_REJECT value is one program that must not compile; built only
 // by its test, through tests/run_build_probe.cmake.
 #include <lorica/contract_overlay.hpp>

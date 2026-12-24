@@ -1,3 +1,4 @@
+// Domain: runtime-contracts
 #include <lorica/contract_violation.hpp>
 #include <atomic>
 #include <cstdio>

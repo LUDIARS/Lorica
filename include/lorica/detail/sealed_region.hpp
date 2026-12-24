@@ -1,3 +1,4 @@
+// Domain: variable-protection
 #pragma once
 #include <cstddef>
 

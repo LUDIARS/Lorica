@@ -1,3 +1,4 @@
+// Domain: runtime-contracts
 // A contract laid over existing code from outside, and the same contract used as
 // the code's test. Build with LORICA_CONTRACT_EVALUATION_SEMANTIC=ignore and the
 // output is identical: the overlay then is the plain call.

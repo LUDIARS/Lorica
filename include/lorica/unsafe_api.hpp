@@ -1,3 +1,4 @@
+// Domain: build-hardening
 #pragma once
 // Build-time rejection of the unbounded C copy and format functions (strcpy,
 // strcat, sprintf, vsprintf, wcscpy, wcscat). They are declared deprecated, so a

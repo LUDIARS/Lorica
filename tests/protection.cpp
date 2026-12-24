@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <lorica/sealed_value.hpp>
 #include <cstdlib>
 #include <cstring>

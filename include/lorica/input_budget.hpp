@@ -1,3 +1,4 @@
+// Domain: boundary-validation
 #pragma once
 
 #include <cstddef>

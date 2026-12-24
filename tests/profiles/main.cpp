@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <vector>
 
 #if defined(_LIBCPP_HARDENING_MODE_FAST) && defined(LORICA_EXPECT_FAST)

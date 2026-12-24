@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // Linux only, linked with -Wl,--wrap=mmap,--wrap=mprotect,--wrap=munmap: the
 // wrappers record what the implementation asks the kernel for and inject single
 // failures; every other call reaches the kernel unchanged.

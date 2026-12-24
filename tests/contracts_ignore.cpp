@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // Built with LORICA_CONTRACT_EVALUATION_SEMANTIC=ignore and linked without the
 // contracts runtime: a reference to it from an ignored contract fails the link.
 #include <lorica/contract_overlay.hpp>

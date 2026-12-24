@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // SPEC-LR-PACK violations, each committed in a disposable child and judged from
 // outside by tests/pack_fault.py: the OS must refuse a write to a sealed byte,
 // and a read whose slot lies outside the pack's used bytes must terminate.

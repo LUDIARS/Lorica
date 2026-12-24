@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <cstdlib>
 #include <cstring>
 #include <optional>

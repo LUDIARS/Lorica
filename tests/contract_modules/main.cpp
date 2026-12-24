@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <lorica/contract_violation.hpp>
 #include <cstdio>
 #include <cstdlib>

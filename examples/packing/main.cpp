@@ -1,3 +1,4 @@
+// Domain: variable-protection
 // A service's immutable start-up data in one sealed pack, then N integers held
 // three ways: one sealed_value each, one sealed pack, one heap allocation each.
 // Usage: lorica_packing_demo [N]   (default 1000)

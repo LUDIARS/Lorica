@@ -1,3 +1,4 @@
+// Domain: runtime-contracts
 #pragma once
 
 #include <lorica/contract_violation.hpp>
