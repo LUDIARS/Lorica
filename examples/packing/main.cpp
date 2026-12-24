@@ -19,6 +19,7 @@
 #include <optional>
 #include <random>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -77,8 +78,14 @@ bool show_configuration() {
 // Resident memory in KiB, where the system reports it.
 std::optional<long> resident_kib() {
     std::ifstream status("/proc/self/status");
-    for (std::string line; std::getline(status, line);)
-        if (line.compare(0, 6, "VmRSS:") == 0) return std::stol(line.substr(6));
+    for (std::string line; std::getline(status, line);) {
+        if (line.compare(0, 6, "VmRSS:") != 0) continue;
+        const std::size_t digits = line.find_first_of("0123456789", 6);
+        if (digits == std::string::npos) return std::nullopt;
+        long kib = 0;
+        const auto read = std::from_chars(line.data() + digits, line.data() + line.size(), kib);
+        return read.ec == std::errc{} ? std::optional<long>(kib) : std::nullopt;
+    }
     return std::nullopt;
 }
 

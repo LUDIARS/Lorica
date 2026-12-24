@@ -5,7 +5,8 @@
 #include <lorica/sealed_value.hpp>
 #include <sys/mman.h>
 #include <cerrno>
-#include <cstdio>
+#include <charconv>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <fstream>
@@ -30,11 +31,16 @@ bool fail(int& error) {
 std::string permissions_at(const void* address) {
     std::ifstream maps("/proc/self/maps");
     for (std::string line; std::getline(maps, line);) {
-        unsigned long begin = 0, end = 0;
-        char permissions[5] = "";
-        const auto at = reinterpret_cast<unsigned long>(address);
-        if (std::sscanf(line.c_str(), "%lx-%lx %4s", &begin, &end, permissions) == 3 && begin <= at && at < end)
-            return permissions;
+        // "<begin>-<end> <permissions> ...", both addresses in hexadecimal.
+        const char* const stop = line.data() + line.size();
+        std::uintptr_t begin = 0, end = 0;
+        const auto first = std::from_chars(line.data(), stop, begin, 16);
+        if (first.ec != std::errc{} || first.ptr == stop || *first.ptr != '-') continue;
+        const auto last = std::from_chars(first.ptr + 1, stop, end, 16);
+        if (last.ec != std::errc{} || stop - last.ptr < 5 || *last.ptr != ' ') continue;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): compared with the addresses the kernel lists (§C2.5)
+        const auto at = reinterpret_cast<std::uintptr_t>(address);
+        if (begin <= at && at < end) return std::string(last.ptr + 1, 4);
     }
     return {};
 }
