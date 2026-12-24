@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <lorica/bounded_text.hpp>
 #include <lorica/byte_reader.hpp>
 // byte_view.hpp brings checked_size.hpp's size_t overloads into the same overload

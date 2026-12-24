@@ -1,3 +1,4 @@
+// Domain: consumer-integration
 #include <lorica/byte_view.hpp>
 #include <lorica/input_budget.hpp>
 #include <lorica/sealed_value.hpp>

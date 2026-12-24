@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // SPEC-LR-PACK unit checks (spec/feature/sealed-packs.md). The read bound and the
 // OS's write refusal are judged from outside by tests/pack_fault.py.
 #include <lorica/sealed_pack.hpp>

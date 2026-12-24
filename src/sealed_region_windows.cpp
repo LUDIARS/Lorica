@@ -1,3 +1,4 @@
+// Domain: variable-protection
 #ifdef _WIN32
 #include <lorica/detail/sealed_region.hpp>
 #define WIN32_LEAN_AND_MEAN

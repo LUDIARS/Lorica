@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // SPEC-LR-PACK and SPEC-LR-SEALED: many threads read one sealed pack and one
 // sealed_value without synchronisation. Only meaningful under ThreadSanitizer,
 // which reports any write that races with the reads; CMake registers it only there.

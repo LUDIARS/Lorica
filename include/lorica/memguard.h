@@ -1,3 +1,4 @@
+// Domain: memory-guard
 #ifndef LORICA_MEMGUARD_H
 #define LORICA_MEMGUARD_H
 

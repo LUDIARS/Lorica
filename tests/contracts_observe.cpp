@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // Built with LORICA_CONTRACT_EVALUATION_SEMANTIC=observe, at C++17, C++20 and C++23.
 #include <lorica/contracts.hpp>
 #include <cstdlib>

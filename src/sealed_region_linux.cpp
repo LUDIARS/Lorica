@@ -1,3 +1,4 @@
+// Domain: variable-protection
 #ifdef __linux__
 #include <lorica/detail/sealed_region.hpp>
 #include <sys/mman.h>

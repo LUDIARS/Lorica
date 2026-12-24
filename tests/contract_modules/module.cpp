@@ -1,3 +1,4 @@
+// Domain: contract-verification
 #include <lorica/contracts.hpp>
 
 #ifdef _WIN32

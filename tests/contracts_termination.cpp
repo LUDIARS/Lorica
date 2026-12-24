@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // Built twice: LORICA_CONTRACT_EVALUATION_SEMANTIC=enforce and =quick_enforce, and
 // once more with exceptions disabled. Each mode violates a contract in a child.
 // LORICA_TEST_OVERLAY builds the same program with the contract laid over the

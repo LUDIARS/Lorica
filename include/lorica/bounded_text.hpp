@@ -1,3 +1,4 @@
+// Domain: boundary-validation
 #pragma once
 
 #if !defined(__cplusplus) || (defined(_MSVC_LANG) ? _MSVC_LANG : __cplusplus) < 202002L

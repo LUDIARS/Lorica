@@ -1,3 +1,4 @@
+// Domain: contract-verification
 // SPEC-LR-CXX23: a target that asks for C++<LORICA_TEST_STANDARD> must compile in
 // that ISO standard, not in a newer draft mode. C++23 accepts 202100L (GCC 11-13
 // -std=c++2b) up to, but not including, 202400L, which MSVC's /std:c++latest reports

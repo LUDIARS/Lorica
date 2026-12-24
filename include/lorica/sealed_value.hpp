@@ -1,3 +1,4 @@
+// Domain: variable-protection
 #pragma once
 #include <lorica/detail/sealed_region.hpp>
 #include <cstring>
