@@ -137,10 +137,12 @@ language rules, so a negative or wider value is not detected; use `narrow` from
 `checked_integer.hpp`, or `-Wconversion -Wsign-conversion`.
 Timeouts, concurrency limits and authentication remain service responsibilities.
 
-Hardening supports Windows MSVC-compatible toolchains and Linux GCC/Clang. The
-contracts runtime is hardened, so elsewhere configure with
-`-DLORICA_BUILD_CONTRACTS=OFF` (and `LORICA_BUILD_PROTECTION=OFF`) to use the
-header-only parts.
+Hardening supports Windows MSVC-compatible toolchains and Linux GCC/Clang.
+Elsewhere (Apple platforms, Android) configure with `-DLORICA_BUILD_PROTECTION=OFF`:
+the header-only parts and `Lorica::contracts` build there, the contracts runtime
+with the toolchain's own defaults instead of Lorica's hardening (configuration
+says so), and `lorica_harden_target` is refused. `-DLORICA_BUILD_PORTABLE_TESTS=ON`
+builds the contract tests that need no hardening.
 It does not protect prebuilt dependencies, prove every object has instrumentation,
 or make a compromised process trustworthy. Later conflicting build flags can
 weaken protection: inspect actual commands and artifacts. No universal memory

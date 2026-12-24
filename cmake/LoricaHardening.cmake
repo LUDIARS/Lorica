@@ -208,6 +208,18 @@ endfunction()
 
 # Baseline profile (LR-BUILD-01): stack protection, ASLR/PIE, NX and full RELRO
 # or Control Flow Guard.
+# Why the baseline profile cannot be applied with this toolchain and platform, or
+# empty when it can. Names the same toolchains as _lorica_apply_baseline.
+function(_lorica_baseline_unsupported out)
+    set(reason "")
+    if(MSVC AND WIN32)
+    elseif("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    else()
+        set(reason "Lorica hardening does not support ${CMAKE_CXX_COMPILER_ID} on ${CMAKE_SYSTEM_NAME}")
+    endif()
+    set(${out} "${reason}" PARENT_SCOPE)
+endfunction()
+
 function(_lorica_apply_baseline target kind)
     if(MSVC AND WIN32)
         target_compile_options("${target}" PRIVATE

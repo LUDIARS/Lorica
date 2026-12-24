@@ -34,7 +34,9 @@ per-thread re-entry guard. Independent runtime copies, static embeddings and
 separate loader namespaces have independent state and are outside this guarantee.
 
 Ship the runtime DLL next to the executable on Windows (link the import library);
-on Linux deploy the SONAME in the loader search path. Use compatible C++ ABIs and standard
+on Linux deploy the SONAME in the loader search path. On Android package
+`liblorica_contracts.so` with the application's other native libraries; on Apple
+platforms embed the dylib with the application. Use compatible C++ ABIs and standard
 libraries; on MSVC use matching configurations and the shared CRT (/MD or /MDd)
 across modules, including plugins whose handlers throw. Replacing the handler
 does not wait for callbacks in flight, and a handler can run on several threads at
@@ -64,6 +66,7 @@ reports the redefinition.
 | LR-CONTRACT-09 | `LORICA_POST` is skipped when the scope exits by exception |
 | LR-CONTRACT-10 | `-fno-exceptions` builds compile and enforce; no evaluation-exception path exists |
 | LR-CONTRACT-11 | A target's semantic is selectable from the build without editing its sources, replacing a definition the target already has; an unknown semantic or a second, different one from the project for the same target fails configuration; an injected one replaces the project's |
+| LR-CONTRACT-12 | Outside Lorica's hardening support (Apple platforms, Android) `Lorica::contracts` still builds and the contracts keep LR-CONTRACT-01 to 07, 09 and 10: the runtime is built with the toolchain's own defaults, configuration prints that it is not hardened, and `lorica_harden_target` stays refused there |
 
 `lorica_set_contract_semantic(<target> <semantic>)` (`cmake/LoricaContracts.cmake`,
 loaded with the package) sets it for a target's C++ sources, in-body macros and
@@ -222,6 +225,18 @@ unknown semantics and two different ones from the project for one target.
 `lorica.inject` (`tests/inject_refusals.cmake`) configures a project that does not
 know Lorica through `LoricaInject.cmake` and checks the profile it applies and its
 refusals.
+
+`tests/portable` (LR-CONTRACT-12) builds the same observe, overlay, ignore and
+termination sources with no hardening call, as part of Lorica
+(`-DLORICA_BUILD_PORTABLE_TESTS=ON`, tests `lorica.portable.contracts.*`) or against
+an installed package. CI runs it on macOS (Apple Clang) both ways, and builds it
+for Android (NDK Clang, arm64-v8a) and the runtime for iOS (arm64); the cross
+builds are not run, so behaviour on an Android or iOS device is not verified. On
+these platforms configure with `-DLORICA_BUILD_PROTECTION=OFF`; `LORICA_BUILD_TESTS`
+and `examples/contracts` call `lorica_harden_target` and do not configure there.
+The modules test (`tests/contract_modules`) is not part of the portable suite, so
+the single shared runtime across several modules is verified on Windows and Linux
+only.
 
 `tests/contract_modules` also builds against an installed Lorica package. Two
 shared libraries independently set, read and reset the handler and raise observe

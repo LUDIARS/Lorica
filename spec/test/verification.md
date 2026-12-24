@@ -64,6 +64,16 @@ On MSVC, confirm from a detailed build log that each C++23 target compiles with
 switch in `AdditionalOptions`); the consumer paths (`find_package`,
 `LoricaInject.cmake`, subdirectories) are checked from the generated projects.
 
+## Contracts outside the hardening support (LR-CONTRACT-12)
+
+| Test | Checks |
+| --- | --- |
+| `lorica.portable.contracts.observe.cxx17/20/23`, `.overlay.cxx17/20/23`, `.ignore`, `.enforce`, `.quick_enforce`, `.enforce_noexceptions` and their `overlay_` forms | `tests/portable`: the contract sources of the full suite built with no hardening call (`-DLORICA_BUILD_PORTABLE_TESTS=ON`, or standalone against an installed package). Not registered in a cross build |
+
+CI: the `macos` job (Apple Clang) runs the suite in Lorica's build and against the
+installed package; the `android` job builds it with the NDK for arm64-v8a; the `ios`
+job builds `lorica_contracts` for arm64. The two cross builds run nothing.
+
 ## Checked APIs, extended profile and unsafe API rejection
 
 | Test | Checks |

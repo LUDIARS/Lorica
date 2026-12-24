@@ -37,8 +37,10 @@ else()
         PATTERN sealed_region.hpp EXCLUDE)
 endif()
 
-# The runtime is hardened, so it needs a supported hardening toolchain/platform;
-# OFF leaves the header-only parts usable elsewhere.
+# The runtime takes the baseline hardening where Lorica supports it (Windows and
+# Linux). Elsewhere (Apple platforms, Android) it is built with the toolchain's own
+# defaults and configuration says so: SPEC-LR-CONTRACTS states this limit
+# (LR-CONTRACT-12). lorica_harden_target itself stays refused there.
 option(LORICA_BUILD_CONTRACTS "Build the contracts runtime (Lorica::contracts)" ON)
 if(LORICA_BUILD_CONTRACTS)
     # All modules in a process must import the same contracts runtime.
@@ -51,7 +53,12 @@ if(LORICA_BUILD_CONTRACTS)
         VISIBILITY_INLINES_HIDDEN YES
         SOVERSION ${PROJECT_VERSION_MAJOR})
     target_link_libraries(lorica_contracts PUBLIC Lorica::boundary)
-    lorica_harden_target(lorica_contracts)
+    _lorica_baseline_unsupported(lorica_contracts_unhardened)
+    if(lorica_contracts_unhardened)
+        message(STATUS "Lorica: Lorica::contracts is built without Lorica hardening: ${lorica_contracts_unhardened}")
+    else()
+        lorica_harden_target(lorica_contracts)
+    endif()
     install(TARGETS lorica_contracts EXPORT LoricaTargets
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -531,6 +538,16 @@ int main() { const lorica::sealed_value<@type@> value{{}}; return 0; }
         "-DTOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCXX=${CMAKE_CXX_COMPILER}"
         "-DWINDOWS=${WIN32}" "-DLINUX=$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>"
         -P "${PROJECT_SOURCE_DIR}/tests/sanitizer_refusals.cmake")
+endif()
+# The contract tests that need no Lorica hardening: the suite for the platforms
+# where LORICA_BUILD_TESTS cannot configure (LR-CONTRACT-12).
+option(LORICA_BUILD_PORTABLE_TESTS "Build the contract tests that need no Lorica hardening" OFF)
+if(LORICA_BUILD_PORTABLE_TESTS)
+    if(NOT LORICA_BUILD_CONTRACTS)
+        message(FATAL_ERROR "Lorica: LORICA_BUILD_PORTABLE_TESTS requires LORICA_BUILD_CONTRACTS")
+    endif()
+    enable_testing()
+    add_subdirectory(tests/portable)
 endif()
 # Examples double as demos that cannot rot: with tests enabled they run as
 # lorica.demo.* tests.
