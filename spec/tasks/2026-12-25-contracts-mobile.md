@@ -38,3 +38,10 @@ unhardened branch with Clang 18.1 under a foreign `CMAKE_SYSTEM_NAME`; the
 `lorica.contracts.*`, `lorica.portable.*`, `lorica.demo.contracts.*` and hardening
 tests of the full tree (50 tests). Not executed here: anything with Apple Clang or
 the Android NDK (no such toolchain in the session); those are the new CI jobs.
+
+CI on the pull request: the macOS job ran on the first commit (Apple Clang 17, 13
+tests in Lorica's build and 13 against the installed package, all passed) and the
+Android job built on both commits (NDK Clang 21). The iOS build never ran: the
+separate job, and then the macOS job that took it over, were cancelled four times
+because no macOS runner was acquired. The library and test sources did not change
+between the commits. The iOS build is therefore unverified.

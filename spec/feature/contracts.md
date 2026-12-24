@@ -231,7 +231,9 @@ termination sources with no hardening call, as part of Lorica
 (`-DLORICA_BUILD_PORTABLE_TESTS=ON`, tests `lorica.portable.contracts.*`) or against
 an installed package. CI runs it on macOS (Apple Clang) both ways, and builds it
 for Android (NDK Clang, arm64-v8a) and the runtime for iOS (arm64); the cross
-builds are not run, so behaviour on an Android or iOS device is not verified. On
+builds are not run, so behaviour on an Android or iOS device is not verified. The
+iOS step had not completed a run when it was added (2026-12-25: no macOS runner
+was available), so the iOS build is unverified until that job passes once. On
 these platforms configure with `-DLORICA_BUILD_PROTECTION=OFF`; `LORICA_BUILD_TESTS`
 and `examples/contracts` call `lorica_harden_target` and do not configure there.
 The modules test (`tests/contract_modules`) is not part of the portable suite, so
