@@ -25,8 +25,8 @@ Implemented:
 - `tests/portable` builds the observe, overlay, ignore and termination sources of
   the full suite with no hardening call, inside Lorica
   (`-DLORICA_BUILD_PORTABLE_TESTS=ON`) or against an installed package.
-- CI jobs: `macos` (Apple Clang; build, run, install, run against the package),
-  `android` (NDK Clang, arm64-v8a; build) and `ios` (arm64; build of the runtime).
+- CI jobs: `macos` (Apple Clang; build, run, install, run against the package, then
+  a build of the runtime for iOS arm64) and `android` (NDK Clang, arm64-v8a; build).
 
 Not included: hardening for Apple platforms or Android; `Lorica::protection` and
 memguard there; running anything on an Android or iOS device; the multi-module

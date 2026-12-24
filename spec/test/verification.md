@@ -71,8 +71,8 @@ switch in `AdditionalOptions`); the consumer paths (`find_package`,
 | `lorica.portable.contracts.observe.cxx17/20/23`, `.overlay.cxx17/20/23`, `.ignore`, `.enforce`, `.quick_enforce`, `.enforce_noexceptions` and their `overlay_` forms | `tests/portable`: the contract sources of the full suite built with no hardening call (`-DLORICA_BUILD_PORTABLE_TESTS=ON`, or standalone against an installed package). Not registered in a cross build |
 
 CI: the `macos` job (Apple Clang) runs the suite in Lorica's build and against the
-installed package; the `android` job builds it with the NDK for arm64-v8a; the `ios`
-job builds `lorica_contracts` for arm64. The two cross builds run nothing.
+installed package, then builds `lorica_contracts` for iOS (arm64); the `android` job
+builds the suite with the NDK for arm64-v8a. The two cross builds run nothing.
 
 ## Checked APIs, extended profile and unsafe API rejection
 
